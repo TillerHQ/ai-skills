@@ -2,9 +2,7 @@
 
 **Status:** prototype · **Works with:** Claude (tested) · **Needs:** Tiller, Google Sheets and Google Drive connectors
 
-Snap a photo of a receipt and file it into your Tiller sheet. The AI reads the receipt, matches the card to your Tiller account, saves the image to Google Drive, and adds a 🧾 Receipt link to the matching transaction. If the charge hasn't posted yet, it adds a placeholder row that Tiller merges with the bank transaction when it arrives*, so you don't get duplicates.
-
-* Note that transaction reconciliation/merging by Tiller on fill is an experimental feature in beta testing.
+Snap a photo of a receipt and file it into your Tiller sheet. The AI reads the receipt, matches the card to your Tiller account, saves the image to Google Drive, and adds a 🧾 Receipt link to the matching transaction. If the charge hasn't posted yet, it adds a placeholder row that Tiller merges with the bank transaction when it arrives (transaction reconciliation/merging by Tiller on fill is an experimental feature), so you don't get duplicates.
 
 ## What it does
 
