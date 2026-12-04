@@ -6,6 +6,7 @@ Skills that put AI to work on your Tiller spreadsheet, the financial record you 
 | --- | --- | --- |
 | [Good Morning, Money](skills/good-morning-money/) | A short daily brief: big charges, new payees, possible fraud, subscriptions, balances and stale connections. Optional email delivery. | Prototype |
 | [Category Health Check](skills/category-health-check/) | A read-only review of your categories over 1–3 years, with recommendations you can spot-check. | Prototype |
+| [AI Context Interview](skills/ai-context-interview/) | A short interview that fills in the Context tab of your sheet (household, goals, what's changing, how you want help) so any AI knows you. | Prototype |
 | [Receipt Capture](skills/receipt-capture/) | Snap a receipt photo: it's saved to Google Drive and linked to the matching transaction, or added as a placeholder until the charge posts. | Prototype |
 
 ## Use a skill
