@@ -1,4 +1,4 @@
-# Receipt Capture 🧾
+# Receipt & Check Capture 🧾✏️
 
 **Status:** prototype · **Works with:** Claude (tested) · **Needs:** Tiller, Google Sheets and Google Drive connectors
 
@@ -10,7 +10,21 @@ Snap a photo of a receipt and file it into your Tiller sheet. The AI reads the r
 - **Asks about tips:** at restaurants, salons, rideshare and other places where people tip, it asks if the tip isn't clear.
 - **Finds the transaction first:** searches the matching account within ±5 days. One clear match gets the link. Several possible matches: it asks.
 - **Adds a placeholder** when nothing has posted: a row at the top of Transactions that Tiller's matcher merges when the bank charge arrives.
+- **Handles checks too** (see below).
 - **Shows a preview** and waits for your "yes" before writing anything.
+
+## Checks
+
+Your bank usually reports a check as just "Check." Snap the check before you hand it over and the skill fills in what the bank leaves out:
+
+- **Reads it:** payee, amount (and checks the written-out amount agrees), date, memo and check number. It matches your checking account by the last 4 digits of the account number.
+- **Waits for it to clear:** checks can take weeks, so it adds a placeholder row that Tiller merges when the check clears, keeping your payee, category and note.
+- **Names it clearly:** Description becomes `Check #1042 · Lakeside Builders`, the memo goes in Note, and the **Check Number** column (if your sheet has one) gets the digits. Many banks never send check numbers, so the Description is the marker other skills rely on. If the check already cleared, it updates that bank row instead of adding one: a generic description like "CHECK 1042" gets the payee, and a blank Note gets the memo linked to the check image.
+- **Flags uncashed checks:** [Good Morning, Money](../good-morning-money/) mentions checks still pending after 30 days.
+- **Saves a redacted image:** it blacks out the account number (all but the last 4 digits) and your signature, strips the photo's metadata, and shows you the redacted copy before uploading. Say no to skip it. Redaction needs an AI tool that can run code, like Claude; otherwise it records the details and skips the image.
+- **Checks you receive** work the same way as deposits.
+
+The original photo still lives in your chat and on your phone; the skill only controls what goes into Drive and your sheet.
 
 ## Connectors
 
@@ -45,7 +59,7 @@ If your sheet has a **Context** tab (from the [AI Context Interview](../ai-conte
 
 1. Connect the Tiller, Google Sheets and Google Drive connectors.
 2. Add the skill: upload this folder to Claude's skills.
-3. Share a receipt photo and say "File this receipt."
+3. Share a receipt or check photo and say "File this receipt" or "Record this check."
 
 ## Make it yours
 
@@ -53,7 +67,7 @@ Edit the Settings table in SKILL.md: Drive folder name, match window, tip range,
 
 ## Privacy
 
-Receipt images stay private in your own Drive and are never shared by link. Only the last 4 digits of a card are used. It never changes the amount, date or description of a bank transaction. It writes only the link, Note, and (with your OK) the category.
+Receipt images stay private in your own Drive and are never shared by link. Only the last 4 digits of a card or check account number are used, and check images are saved only after redaction and your OK. It never changes the amount, date or description of a bank transaction. It writes only the link, Note, and (with your OK) the category.
 
 ## Use at your own risk
 

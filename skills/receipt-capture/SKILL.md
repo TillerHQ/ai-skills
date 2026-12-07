@@ -1,11 +1,11 @@
 ---
 name: receipt-capture
-description: "Snap a photo of a receipt and file it into a Tiller spreadsheet: read the receipt, match the card to a Tiller account, store the image in Google Drive, and either annotate the bank transaction that already posted or add a placeholder row that Tiller's matcher merges when the charge arrives. Use when the user shares a receipt photo or asks to capture or file a receipt."
+description: "Snap a photo of a receipt or a check and file it into a Tiller spreadsheet: read it, match the card or checking account, store the image in Google Drive (checks redacted first), and either annotate the transaction that already posted or add a placeholder row that Tiller's matcher merges when the charge or check clears. Use when the user shares a receipt or check photo, or asks to capture, file or record a receipt or a check they wrote."
 ---
 
-# Receipt Capture
+# Receipt & Check Capture
 
-Turns a receipt photo into a linked, categorized entry in the user's Tiller sheet without creating duplicates.
+Turns a receipt or check photo into a linked, categorized entry in the user's Tiller sheet without creating duplicates. Checks get their own rules (see Checks): banks report most checks as just "Check," so the photo supplies the payee, memo and check number the bank leaves out.
 
 ## Needs
 
@@ -14,6 +14,7 @@ Turns a receipt photo into a linked, categorized entry in the user's Tiller shee
 - **Google Drive connector:** store the receipt image and get its link.
 - Placeholder rows rely on Tiller's transaction matcher (Google Sheets only). If the user's sheet doesn't have it, use the attach-later fallback.
 - If the Sheets connector is missing, ask the user to connect it. Don't fall back to a plain-text link.
+- **Checks only:** saving a check image needs code execution (Python with Pillow; Tesseract OCR helps) to redact it first. Without it, record the check's details but don't save the image.
 
 ## Context tab
 
@@ -45,11 +46,15 @@ If the spreadsheet has a tab named **Context** (filled in by the AI Context Inte
 | Tip range | Final charge from the receipt total up to 130% of it (tip-likely businesses only) |
 | Link label | 🧾 Receipt |
 | Confirm before writing | On: show what will be written and wait for "yes" |
+| Check match window | From the date written on the check to today (checks clear late) |
+| Save check images | On: always a redacted copy, shown to the user before upload. The user can say no for any check. |
+| Uncashed check age | 30 days (Good Morning, Money flags older pending checks) |
 
 ## Steps
 
 0. **Read the Context tab** if there is one (see Context tab).
-1. **Read the receipt.** Extract merchant, date, time, subtotal, tax, printed tip, handwritten tip, total, card brand and last 4 digits, payment type (card, cash, check), and line items. Note anything unreadable rather than guessing.
+1. **Receipt or check?** If the photo is a check (payee line, written-out amount, the row of bank numbers along the bottom), follow **Checks** instead of steps 1–9.
+   **Read the receipt.** Extract merchant, date, time, subtotal, tax, printed tip, handwritten tip, total, card brand and last 4 digits, payment type (card, cash, check), and line items. Note anything unreadable rather than guessing.
 2. **Settle the tip.**
    - If a handwritten tip and/or total is legible, use the handwritten total.
    - If the business is one where people usually tip (restaurant, café, bar, salon, spa, taxi or rideshare, delivery) and the tip can't be read confidently, ask: "Did you add a tip? If so, how much?" Use the answer to set the final amount.
@@ -81,6 +86,42 @@ If the spreadsheet has a tab named **Context** (filled in by the AI Context Inte
    - Re-read row 2 and confirm the Transaction ID is the new one, the link works, and Date, Amount, Month and Week read back as dates and numbers.
    - Tell the user the row is a placeholder until the bank charge arrives.
 9. **Attach-later fallback** (no matcher): don't add a row. Keep the receipt in Drive and, on a later run (or in a daily brief), match it to the posted charge and annotate as in steps 6–7.
+
+## Checks
+
+For a check the user wrote (or is about to hand someone). Same tools, same preview, same placeholder mechanics as receipts, with these differences:
+
+1. **Read the check:** payee, numeric amount, written-out amount, date, memo, check number (top right), bank name, and the bottom line of bank numbers: routing number, account number, check number.
+   - **The two amounts must agree.** If they don't, show both and ask; never pick one.
+   - Keep only the **last 4 digits** of the account number. Never write the full account number anywhere: not the sheet, Drive, file names, descriptions or chat summaries.
+2. **Match the account:** compare those last 4 digits with the `Account #` of checking accounts linked to the spreadsheet. None or several: ask.
+3. **Look for the cleared check first:** `query_transactions` on that account, amount equal to the check (negative), dated within the check match window. Prefer rows whose Check Number equals the check's number, or whose description mentions a check.
+   - **One clear match (already cleared):** update that row in place (steps 6–7). No new row. Replace a generic Description, fill a blank Note with the memo linked to the check image, and fill a blank Check Number. Leave anything the user already wrote.
+   - **No match:** add a placeholder row (step 8) with the fields below, plus **Date:** the date written on the check, **Amount:** negative, and **Category:** from the payee's past transactions when there's a clear pattern (otherwise ask or leave blank).
+4. **Fields for a check:**
+   - **Description:** always `Check #<number> · <Payee>`, e.g. `Check #1042 · Lakeside Builders` (just `Check · <Payee>` if there's no number). This is the marker other skills use to tell a check from a receipt, and the merge keeps it when the check clears.
+     - On a **cleared** check, replace the bank's Description when it's generic ("Check", "CHECK 1042", "Check #1042"). Full Description keeps the bank's original. A description someone already personalized stays as it is.
+   - **Check Number** column, if the sheet has one: the digits only (`1042`). It's optional and many banks never fill it, so the Description is the marker you can count on.
+   - **Note:** the memo. With a saved image, the Note is the link, labeled with the memo: `=HYPERLINK("<drive link>","Deck deposit")`, or `"✏️ Check"` if there's no memo. Never overwrite an existing Note; ask first.
+5. **Image (on by default; the user can say no).** Redact first, show the result, then upload:
+   - Load the photo, apply its orientation, and copy the pixels into a new image, so no metadata comes along.
+   - **Account number:** find the bottom line of numbers (Tesseract `image_to_data` on the lower quarter of the check). Black out the account number except its last 4 digits. Leave the routing number (it's public and only identifies the bank) and the check number. If OCR can't find the account number, black out the whole bottom band of the check.
+   - **Signature:** black out the signature line area in the lower right, above the bottom line of numbers.
+   - Save as a new JPEG from the flattened pixels, then **show the redacted image to the user** and wait for an OK. If anything sensitive is still visible, widen the boxes and show it again, or skip saving.
+   - Upload to the Drive folder as `YYYY-MM-DD Check 1042 Payee $Amount`. File description: payee, memo, both amounts; never account numbers. Delete the local original and redacted copies afterward.
+   - No code execution, or the user says no: don't save the image; record the details only.
+6. **Uncashed checks:** a placeholder check row keeps its `match:` Transaction ID until the bank's row merges into it. Tell the user that Good Morning, Money will flag it if it's still pending after the uncashed check age.
+7. **Checks you received** (a deposit): same flow with a positive amount. Description: `Deposit · Check #<number> · <From>`. Note: the memo. Match against deposit rows ("Deposit", "Mobile Deposit") in the receiving account.
+
+Preview for a check:
+
+```
+✏️ Check #1042 · Lakeside Builders: $1,097.00 (written amount agrees), dated Dec 7
+Account: checking ••1234 → Joint Checking
+Note: Deck deposit · Check Number: 1042
+Action: add placeholder (not cleared yet)   or   update the cleared "CHECK 1042" (Dec 12, -$1,097.00)
+Image: redacted copy (account number and signature blacked out), shown before upload
+```
 
 ## Bookkeeping columns
 
@@ -116,7 +157,9 @@ After writing, confirm in one line what changed and where.
 
 ## Guardrails
 
-- Change only the cells listed above. Never change amounts, dates or descriptions on bank transactions.
+- Change only the cells listed above. Never change amounts or dates on bank transactions, or their descriptions except a generic check description (see Checks).
 - Never guess an account, tip or amount: ask.
 - Keep receipt images private; never share them by link with "anyone."
 - Card numbers beyond the last 4 digits never go into the sheet or file names.
+- **Checks:** never store or repeat the full account number, and never upload a check image that hasn't been redacted and approved by the user.
+- The only bank Description a check may change is a generic one ("Check", "CHECK 1042"); Full Description always keeps the bank's original.
