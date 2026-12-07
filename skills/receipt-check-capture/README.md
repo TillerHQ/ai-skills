@@ -47,9 +47,9 @@ The skill never adds columns. It uses these if your Transactions sheet already h
 | **Link**, **Receipt** or **Attachment** | The 🧾 Receipt link, with a short description in Note (e.g. "Latte, scone + $2 tip"). Without one of these columns, the link goes in Note by itself. |
 | **Month** | Formula: the first of the month, from Date |
 | **Week** | Formula: the Sunday starting the week, from Date |
-| **Source** | "Receipt skill" |
+| **Source** | "Receipt & Check Capture" |
 
-Placeholder rows also fill Full Description, Date Added, Categorized By ("Receipt skill") and Categorized Date when those columns exist.
+Placeholder rows also fill Full Description, Date Added, Categorized By ("Receipt & Check Capture") and Categorized Date when those columns exist.
 
 ## Works with your Context tab
 

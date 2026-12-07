@@ -83,7 +83,7 @@ If the user mentions a lasting change in passing while doing something else, off
 4. **Preview, then write, after each round.** Show the rows you'll write as `key → answer` and, in the same message, the next round's questions, so the user can approve and answer in one reply. Write after the yes (or edits) and stamp Updated. Re-read the rows to confirm. Writing per round means a stopped interview still saves progress.
    - **Never overwrite** a filled Answer without showing old → new and getting a yes.
 5. **Offer notes.** From step 2, offer up to 3 facts worth saving ("The $1,850 Zelle on the 1st is rent?"). Write only the ones the user confirms, as notes.
-6. **Wrap up.** One line on what was filled and what's still blank. Suggest refreshing in a few months or after a big life change. Mention that Good Morning, Money, Category Health Check and Receipt Capture read the tab automatically when the Sheets connector is connected; in any other chat, "read my Context tab first" works.
+6. **Wrap up.** One line on what was filled and what's still blank. Suggest refreshing in a few months or after a big life change. Mention that Good Morning, Money, Category Health Check and Receipt & Check Capture read the tab automatically when the Sheets connector is connected; in any other chat, "read my Context tab first" works.
 
 ## Guardrails
 

@@ -1,5 +1,5 @@
 ---
-name: receipt-capture
+name: receipt-check-capture
 description: "Snap a photo of a receipt or a check and file it into a Tiller spreadsheet: read it, match the card or checking account, store the image in Google Drive (checks redacted first), and either annotate the transaction that already posted or add a placeholder row that Tiller's matcher merges when the charge or check clears. Use when the user shares a receipt or check photo, or asks to capture, file or record a receipt or a check they wrote."
 ---
 
@@ -29,7 +29,7 @@ If the spreadsheet has a tab named **Context** (filled in by the AI Context Inte
 - **Use it, don't recite it.** Let it shape what you say; mention a Context fact only where it explains something ("on the kids' card"). Never copy Context answers into links or email subjects.
 - **Read-only.** Don't write to the Context tab. If you learn a lasting fact worth saving, suggest the AI Context Interview skill to save it.
 
-| Key | How receipt capture uses it |
+| Key | How this skill uses it |
 | --- | --- |
 | `person.*`, `money.accounts` | Whose card it is: "on the kids' card," "Jordan's work card (reimbursable)." Mention it in the preview; the account still comes from the last 4 digits or the user's answer. |
 | `note.*` | Category hints for a merchant the user already explained. |
@@ -133,9 +133,9 @@ Fill these on every placeholder row, but only for columns the sheet already has 
 | Week | Formula off the row's Date cell: `=A5-WEEKDAY(A5)+1` (Sunday starting the week) |
 | Full Description | Same text as Description |
 | Date Added | Current date and time |
-| Categorized By | `Receipt skill` |
+| Categorized By | `Receipt & Check Capture` |
 | Categorized Date | Current date and time (only when a category is set) |
-| Source | `Receipt skill` |
+| Source | `Receipt & Check Capture` |
 
 - In the formulas, replace `A5` with the row's actual Date cell: the Date column from the header row, in row 2 (e.g. `=EOMONTH(A2,-1)+1`). Use plain per-row formulas, never ARRAYFORMULA.
 - Write formulas with `update_formulas`; other write tools may store them as text.
