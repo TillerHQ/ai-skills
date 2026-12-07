@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-07
+
+- Good Morning, Money, Category Health Check and Receipt Capture now read the Context tab when it's present (via the Google Sheets connector): tone, people, account roles, known payments and one-offs. The chat beats the tab, the tab beats defaults, and it can only make a skill stricter.
+
 ## 2026-12-04
 
 - AI Context Interview: interview that fills in the Context tab, suggesting answers from your transactions.

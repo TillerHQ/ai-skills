@@ -2,7 +2,7 @@
 
 **Status:** prototype · **Works with:** Claude (tested) · **Needs:** Tiller and Google Sheets connectors
 
-Every AI chat about your money starts from zero: who's Jordan, what are you saving for, is that Zelle rent? This skill interviews you once and saves the answers in an **Context** tab in your own Tiller spreadsheet, where you can see them, edit them, and point any AI tool at them.
+Every AI chat about your money starts from zero: who's Jordan, what are you saving for, is that Zelle rent? This skill interviews you once and saves the answers in a **Context** tab in your own Tiller spreadsheet, where you can see them, edit them, and point any AI tool at them.
 
 ## What it does
 
@@ -37,7 +37,7 @@ One row per fact, four columns: **Key · Question · Answer · Updated**. Add it
 2. Add the skill: upload this folder to Claude's skills.
 3. Ask: "Set up my AI Context."
 
-Afterward, start money chats with "read my Context tab first." Today, an AI only reads the tab when it's told to.
+Afterward, [Good Morning, Money](../good-morning-money/), [Category Health Check](../category-health-check/) and [Receipt Capture](../receipt-capture/) read your Context tab automatically when the Google Sheets connector is connected. In any other chat, start with "read my Context tab first."
 
 ## Privacy
 

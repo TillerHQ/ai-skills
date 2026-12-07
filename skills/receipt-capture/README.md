@@ -37,6 +37,10 @@ The skill never adds columns. It uses these if your Transactions sheet already h
 
 Placeholder rows also fill Full Description, Date Added, Categorized By ("Receipt skill") and Categorized Date when those columns exist.
 
+## Works with your Context tab
+
+If your sheet has a **Context** tab (from the [AI Context Interview](../ai-context-interview/) skill) and the Google Sheets connector is connected, this skill reads it first. It uses it to say whose card a receipt is on ("on the kids' card") and to pick categories you've already explained. The card is still matched by its last 4 digits, and you still approve every write. What you say in the chat still wins, and the Context tab can make the skill more careful but never less. The skill only reads the tab; it never changes it.
+
 ## Try it
 
 1. Connect the Tiller, Google Sheets and Google Drive connectors.
