@@ -1,12 +1,16 @@
 # Good Morning, Money ☀️
 
-**Status:** prototype · **Works with:** Claude (skill or scheduled task), ChatGPT/Gemini (paste as instructions) · **Needs:** Tiller connector
+**Status:** prototype · **Works with:** Claude (skill or scheduled task), ChatGPT/Gemini (paste as instructions) · **Needs:** Tiller connector · **Optional:** Google Sheets connector (reads your Context tab)
 
 Similar to Tiller's "Hello Money", "Good Morning, Money" 😉 is an AI-driven version that you can fully customize. 
 
 This skill creates a short daily brief from your Tiller spreadsheet: a plain-English summary first, then big charges, new payees, possible fraud, subscriptions, upcoming bills, balances and bank connections that need attention.
 
 Tell Claude if/how you'd like the content delivered. 
+
+## Works with your Context tab
+
+If your sheet has a **Context** tab (from the [AI Context Interview](../ai-context-interview/) skill) and the Google Sheets connector is connected, this skill reads it first. Your brief uses your tone, names who's who ("Jordan's paycheck landed"), and stops flagging payments and one-offs you've already explained. What you say in the chat still wins, and the Context tab can make the skill more careful but never less. The skill only reads the tab; it never changes it.
 
 ## Try It
 

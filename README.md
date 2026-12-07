@@ -20,10 +20,22 @@ skills/<skill-name>/
   examples/   sample output (optional)
 ```
 
-You'll need the Tiller connector (MCP: `https://ai-tools.tillermoney.com/mcp`) in your AI tool. Some skills need other connectors too (Receipt Capture uses Google Sheets and Google Drive); each skill's README lists them.
+You'll need the Tiller connector (MCP: `https://ai-tools.tillermoney.com/mcp`) in your AI tool. Some skills need other connectors too (Receipt Capture and AI Context Interview use Google Sheets); each skill's README lists them. With the Google Sheets connector, every skill also reads your [Context tab](#the-context-tab).
 
 - **Claude:** download the skill folder as a zip and upload it in Claude's skills settings.
 - **ChatGPT, Gemini and others:** copy the SKILL.md text into a Project, custom GPT or Gem as instructions.
+
+## The Context tab
+
+Your sheet can hold a **Context** tab: who's in your household, your goals, one-offs, and how you want AI to help. The [AI Context Interview](skills/ai-context-interview/) skill fills it in, or you can type into it yourself.
+
+Every skill here reads it when it's there and the Google Sheets connector is connected, so you don't have to repeat yourself:
+
+- **What wins:** what you say in the chat beats the Context tab, which beats each skill's defaults.
+- **Narrow, never wider:** the Context tab can make a skill more careful, never less. A read-only skill stays read-only.
+- **Read-only:** only AI Context Interview writes to it, and only with your OK.
+
+No Context tab or no Sheets connector? Skills work as before.
 
 ## Feedback and edits
 
@@ -42,5 +54,5 @@ Tiller is not liable for data loss, errors, or decisions made based on these ski
 
 ## Privacy
 
-Skills read your sheet through the Tiller connector. Category Health Check never changes anything. Receipt Capture writes links, notes and placeholder rows after you confirm a preview, and keeps receipt images private in your own Drive. Never put API keys or account numbers in a skill or a shared prompt.
+Skills read your sheet through the Tiller connector. Category Health Check never changes anything. Receipt Capture writes links, notes and placeholder rows after you confirm a preview, and keeps receipt images private in your own Drive. AI Context Interview writes only to the Context tab, after you approve each round. Never put API keys or account numbers in a skill or a shared prompt.
 
