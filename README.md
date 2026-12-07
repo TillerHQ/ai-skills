@@ -7,7 +7,7 @@ Skills that put AI to work on your Tiller spreadsheet, the financial record you 
 | [Good Morning, Money](skills/good-morning-money/) | A short daily brief: big charges, new payees, possible fraud, subscriptions, balances and stale connections. Optional email delivery. | Prototype |
 | [Category Health Check](skills/category-health-check/) | A read-only review of your categories over 1–3 years, with recommendations you can spot-check. | Prototype |
 | [AI Context Interview](skills/ai-context-interview/) | A short interview that fills in the Context tab of your sheet (household, goals, what's changing, how you want help) so any AI knows you. | Prototype |
-| [Receipt Capture](skills/receipt-capture/) | Snap a receipt photo: it's saved to Google Drive and linked to the matching transaction, or added as a placeholder until the charge posts. | Prototype |
+| [Receipt & Check Capture](skills/receipt-check-capture/) | Snap a receipt or check: it's linked to the matching transaction, or added as a placeholder until it posts or clears. Check images are redacted before saving. | Prototype |
 
 ## Use a skill
 
@@ -20,7 +20,7 @@ skills/<skill-name>/
   examples/   sample output (optional)
 ```
 
-You'll need the Tiller connector (MCP: `https://ai-tools.tillermoney.com/mcp`) in your AI tool. Some skills need other connectors too (Receipt Capture and AI Context Interview use Google Sheets); each skill's README lists them. With the Google Sheets connector, every skill also reads your [Context tab](#the-context-tab).
+You'll need the Tiller connector (MCP: `https://ai-tools.tillermoney.com/mcp`) in your AI tool. Some skills need other connectors too (Receipt & Check Capture and AI Context Interview use Google Sheets); each skill's README lists them. With the Google Sheets connector, every skill also reads your [Context tab](#the-context-tab).
 
 - **Claude:** download the skill folder as a zip and upload it in Claude's skills settings.
 - **ChatGPT, Gemini and others:** copy the SKILL.md text into a Project, custom GPT or Gem as instructions.
@@ -54,5 +54,5 @@ Tiller is not liable for data loss, errors, or decisions made based on these ski
 
 ## Privacy
 
-Skills read your sheet through the Tiller connector. Category Health Check never changes anything. Receipt Capture writes links, notes and placeholder rows after you confirm a preview, and keeps receipt images private in your own Drive. AI Context Interview writes only to the Context tab, after you approve each round. Never put API keys or account numbers in a skill or a shared prompt.
+Skills read your sheet through the Tiller connector. Category Health Check never changes anything. Receipt & Check Capture writes links, notes and placeholder rows after you confirm a preview, and keeps receipt images private in your own Drive. AI Context Interview writes only to the Context tab, after you approve each round. Never put API keys or account numbers in a skill or a shared prompt.
 

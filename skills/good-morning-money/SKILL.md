@@ -25,6 +25,7 @@ Use these defaults unless the user (or a scheduled task prompt) gives different 
 | Balance snapshot | Every checking account, plus credit cards with 5+ purchases (Expense transactions, not payments or returns) in the last 30 days. Or list accounts by name. |
 | Upcoming bills window | Next 5 days |
 | Uncategorized and tidy-up window | Last 30 days |
+| Uncashed check age | 30 days |
 | Tone | Playful, emoji-led, brief ("plain" drops emoji and wordplay) |
 | Email delivery | Off. To turn on, see Delivery. |
 
@@ -73,13 +74,14 @@ If the spreadsheet has a tab named **Context** (filled in by the AI Context Inte
 - **Transaction notes:** if a transaction, or an earlier one from the same merchant and amount, has a Note or Tags, describe it by that note. The sheet is the user's memory; corrections there should change future briefs.
 - **Subscriptions:** only if the same merchant charged a similar amount (within ~10%) monthly or yearly (look 11–13 months back). Varying amounts or several charges a month (rentals, app-store purchases) are purchases, not subscriptions. Call out yearly renewals ("🔄 Annual renewal") and price increases.
 - **Coming up:** recurring bills likely due in the upcoming window.
+- **Uncashed checks:** checks recorded by Receipt & Check Capture that haven't cleared. Query rows whose `transactionId` starts with `match:` (`$regex: "^match:"`) and whose `description` starts with `Check #` (`$regex: "^Check #"`), dated more than the uncashed check age ago. A merged row no longer has a `match:` ID, so it drops off by itself. One line each: "Check #1042 · Lakeside Builders: $1,097, uncashed 34 days." Skip any check the user's notes or Context tab say is expected to sit (e.g. a deposit for later).
 - **Balance swings** past the threshold, with a likely reason.
 
 ## Format
 
 1. **Summary first, no emoji:** 2–4 short sentences of plain prose, inverted-pyramid style. Most important first (anything needing action, like possible fraud or a broken connection), then the biggest money moves, then everything else in one closing clause. Someone who reads only the first sentence gets the key point. No greeting or date in the summary.
 2. **Sections**, in this order, only those with content. Every item under a header is a bullet (`what — amount (account)`), never a bare paragraph:
-   🚨 Check these · 🔌 Connection trouble · 💸 Big charges · 💰 Money in · 👋 New faces · 🔁 Subscriptions · 📅 Coming up · 📈📉 Balance moves · 📝 Noted · 💳 Balances · 🏷️ Uncategorized · 🧹 Sheet tidy-up
+   🚨 Check these · 🔌 Connection trouble · 💸 Big charges · 💰 Money in · 👋 New faces · 🔁 Subscriptions · 📅 Coming up · ✏️ Uncashed checks · 📈📉 Balance moves · 📝 Noted · 💳 Balances · 🏷️ Uncategorized · 🧹 Sheet tidy-up
 3. **💳 Balances** is always included, one account per line, using short account names ("Checking", "Visa"). Credit cards as amount owed. If a balance is older than 24 hours, mark it "⏳ as of <Mon D>".
 4. Use a fitting emoji per item when it adds meaning: 🏠 mortgage/rent, 🚗 car, ⚡ utilities, 🛒 groceries, 💳 card payment, 🎉 paycheck, ↩️ refund, 🔺 price increase.
 5. Balance moves: 📈 for up, 📉 for down; include the change and the new balance. Whole dollars unless cents matter. Light wordplay welcome ("Netflix wants $2 more 👀"), never at the expense of accuracy. No sign-off.
