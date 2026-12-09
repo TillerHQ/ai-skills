@@ -22,7 +22,7 @@ skills/<skill-name>/
 
 You'll need the Tiller connector (MCP: `https://ai-tools.tillermoney.com/mcp`) in your AI tool. Some skills need other connectors too (Receipt & Check Capture and AI Context Interview use Google Sheets); each skill's README lists them. With the Google Sheets connector, every skill also reads your [Context tab](#the-context-tab).
 
-- **Claude, one line:** paste `Install the <Skill Name> skill from https://raw.githubusercontent.com/TillerHQ/ai-skills/main/skills/<skill-name>/SKILL.md` and click Save on the card that appears. Each skill's README has its exact line.
+- **Claude, one line:** paste `Install the <Skill Name> skill exactly as written from https://raw.githubusercontent.com/TillerHQ/ai-skills/main/skills/<skill-name>/SKILL.md` and click Save on the card that appears. Each skill's README has its exact line. "Exactly as written" matters: some AI tools summarize web pages, so check that the card shows the full instructions. If it looks shortened, upload the zip instead.
 - **Claude, by upload:** download the skill folder as a zip and upload it in Claude's skills settings.
 - **ChatGPT, Gemini and others:** copy the SKILL.md text into a Project, custom GPT or Gem as instructions.
 

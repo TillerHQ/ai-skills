@@ -2,6 +2,7 @@
 
 ## 2026-12-09
 
+- One-line install prompts now say "exactly as written" and remind you to check the save card, since some AI tools summarize web pages instead of copying them.
 - The Context template now includes Tiller's guide for AI at the bottom of the tab. AI Context Interview finds the header by its `Key` label, never edits the guide, and puts new rows in the owner's section; the other skills read the guide as background.
 - Every skill README has a one-line install prompt for Claude.
 - Every skill README has a "Remove it" section covering what stays behind (scheduled tasks, Drive images, the Context tab).

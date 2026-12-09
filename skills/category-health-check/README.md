@@ -7,9 +7,9 @@ A read-only checkup of your Tiller categories over the last few years: unused an
 ## Try It
 
 1. Connect the Tiller connector (MCP: `https://ai-tools.tillermoney.com/mcp`).
-2. Add the skill. In Claude, paste this one line and click Save on the card that appears:
+2. Add the skill. In Claude, paste this one line and click Save on the card that appears. Check that the card shows the full instructions, not a summary:
    ```
-   Install the Category Health Check skill from https://raw.githubusercontent.com/TillerHQ/ai-skills/main/skills/category-health-check/SKILL.md
+   Install the Category Health Check skill exactly as written from https://raw.githubusercontent.com/TillerHQ/ai-skills/main/skills/category-health-check/SKILL.md
    ```
    Or upload this folder to Claude's skills, or paste [SKILL.md](SKILL.md) into a Project, custom GPT or Gem.
 3. Ask: "Run a Category Health Check on my sheet." It starts with up to four quick questions about your goals, or fewer if your Context tab already answers them.

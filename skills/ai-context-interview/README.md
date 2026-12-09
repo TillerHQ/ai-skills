@@ -35,9 +35,9 @@ One row per fact, four columns: **Key · Question · Answer · Updated**. Add it
 ## Try it
 
 1. Connect the Tiller and Google Sheets connectors.
-2. Add the skill. In Claude, paste this one line and click Save on the card that appears:
+2. Add the skill. In Claude, paste this one line and click Save on the card that appears. Check that the card shows the full instructions, not a summary:
    ```
-   Install the AI Context Interview skill from https://raw.githubusercontent.com/TillerHQ/ai-skills/main/skills/ai-context-interview/SKILL.md
+   Install the AI Context Interview skill exactly as written from https://raw.githubusercontent.com/TillerHQ/ai-skills/main/skills/ai-context-interview/SKILL.md
    ```
    Or upload this folder to Claude's skills.
 3. Ask: "Set up my AI Context."
