@@ -7,7 +7,11 @@ A read-only checkup of your Tiller categories over the last few years: unused an
 ## Try It
 
 1. Connect the Tiller connector (MCP: `https://ai-tools.tillermoney.com/mcp`).
-2. Add the skill: upload this folder to Claude's skills, or paste [SKILL.md](SKILL.md) into a Project, custom GPT or Gem.
+2. Add the skill. In Claude, paste this one line and click Save on the card that appears:
+   ```
+   Install the Category Health Check skill from https://raw.githubusercontent.com/TillerHQ/ai-skills/main/skills/category-health-check/SKILL.md
+   ```
+   Or upload this folder to Claude's skills, or paste [SKILL.md](SKILL.md) into a Project, custom GPT or Gem.
 3. Ask: "Run a Category Health Check on my sheet." It starts with up to four quick questions about your goals, or fewer if your Context tab already answers them.
 
 ## Notes
@@ -21,6 +25,10 @@ If your sheet has a **Context** tab (from the [AI Context Interview](../ai-conte
 ## Make It Yours
 
 Edit the Settings table in SKILL.md: review window, what counts as underused or too broad.
+
+## Remove it
+
+Switch the skill off or delete it in Claude's skills settings (or remove the instructions from your Project, GPT or Gem). Your connectors stay connected; disconnect them separately if nothing else uses them. Nothing stays behind: this skill never changes your sheet.
 
 ## Privacy
 

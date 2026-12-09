@@ -58,12 +58,23 @@ If your sheet has a **Context** tab (from the [AI Context Interview](../ai-conte
 ## Try it
 
 1. Connect the Tiller, Google Sheets and Google Drive connectors.
-2. Add the skill: upload this folder to Claude's skills.
+2. Add the skill. In Claude, paste this one line and click Save on the card that appears:
+   ```
+   Install the Receipt & Check Capture skill from https://raw.githubusercontent.com/TillerHQ/ai-skills/main/skills/receipt-check-capture/SKILL.md
+   ```
+   Or upload this folder to Claude's skills.
 3. Share a receipt or check photo and say "File this receipt" or "Record this check."
 
 ## Make it yours
 
 Edit the Settings table in SKILL.md: Drive folder name, match window, tip range, link label.
+
+## Remove it
+
+Switch the skill off or delete it in Claude's skills settings (or remove the instructions from your Project, GPT or Gem). Your connectors stay connected; disconnect them separately if nothing else uses them.
+
+- **Your images stay** in the "Tiller Receipts" folder in Google Drive, and the 🧾 links in your sheet keep pointing to them.
+- **Placeholder rows that never merged stay** in Transactions. Find them by a Transaction ID starting with `match:`; uncashed checks also have a Description starting with `Check #`.
 
 ## Privacy
 

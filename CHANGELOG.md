@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-09
+
+- The Context template now includes Tiller's guide for AI at the bottom of the tab. AI Context Interview finds the header by its `Key` label, never edits the guide, and puts new rows in the owner's section; the other skills read the guide as background.
+- Every skill README has a one-line install prompt for Claude.
+- Every skill README has a "Remove it" section covering what stays behind (scheduled tasks, Drive images, the Context tab).
+- Good Morning, Money reads Date Added in whatever format the sheet uses, and falls back to transaction dates if it can't.
+
 ## 2026-12-07
 
 - Receipt Capture is now **Receipt & Check Capture** (folder `skills/receipt-check-capture`): snap a check to record payee, memo and check number before it clears, with a `Check #1042 · Payee` description, the memo in Note, digits in the optional Check Number column, and redacted check images (account number and signature) shown before upload.
