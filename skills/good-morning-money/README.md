@@ -15,7 +15,11 @@ If your sheet has a **Context** tab (from the [AI Context Interview](../ai-conte
 ## Try It
 
 1. Connect the Tiller connector (MCP: `https://ai-tools.tillermoney.com/mcp`).
-2. Add the skill: upload this folder to Claude's skills, or paste [SKILL.md](SKILL.md) into a Project, custom GPT or Gem.
+2. Add the skill. In Claude, paste this one line and click Save on the card that appears:
+   ```
+   Install the Good Morning, Money skill from https://raw.githubusercontent.com/TillerHQ/ai-skills/main/skills/good-morning-money/SKILL.md
+   ```
+   Or upload this folder to Claude's skills, or paste [SKILL.md](SKILL.md) into a Project, custom GPT or Gem.
 3. Ask: "Give me my Good Morning, Money brief."
 
 ### Optional:  Automated Delivery 

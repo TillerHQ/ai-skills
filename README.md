@@ -22,7 +22,8 @@ skills/<skill-name>/
 
 You'll need the Tiller connector (MCP: `https://ai-tools.tillermoney.com/mcp`) in your AI tool. Some skills need other connectors too (Receipt & Check Capture and AI Context Interview use Google Sheets); each skill's README lists them. With the Google Sheets connector, every skill also reads your [Context tab](#the-context-tab).
 
-- **Claude:** download the skill folder as a zip and upload it in Claude's skills settings.
+- **Claude, one line:** paste `Install the <Skill Name> skill from https://raw.githubusercontent.com/TillerHQ/ai-skills/main/skills/<skill-name>/SKILL.md` and click Save on the card that appears. Each skill's README has its exact line.
+- **Claude, by upload:** download the skill folder as a zip and upload it in Claude's skills settings.
 - **ChatGPT, Gemini and others:** copy the SKILL.md text into a Project, custom GPT or Gem as instructions.
 
 ## The Context tab
@@ -34,6 +35,7 @@ Every skill here reads it when it's there and the Google Sheets connector is con
 - **What wins:** what you say in the chat beats the Context tab, which beats each skill's defaults.
 - **Narrow, never wider:** the Context tab can make a skill more careful, never less. A read-only skill stays read-only.
 - **Read-only:** only AI Context Interview writes to it, and only with your OK.
+- **Tiller's guide:** the bottom of the tab holds Tiller's guide for AI: how a Tiller spreadsheet works and the ground rules (never delete rows, never change bank-filled columns, ask before changing anything). Tiller maintains it and updates replace it, so put your own rules in "What may AI change?" above it. AI tools without our skills or connector, even in Excel, can still read it.
 
 No Context tab or no Sheets connector? Skills work as before.
 

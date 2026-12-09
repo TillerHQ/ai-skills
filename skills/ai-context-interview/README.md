@@ -30,11 +30,16 @@ One row per fact, four columns: **Key · Question · Answer · Updated**. Add it
 - **One row per person and per goal**, so your household and goals can grow.
 - **Notes** at the bottom hold facts the AI learned from your data and you confirmed, like "the $1,850 Zelle on the 1st is rent."
 - **Updated** shows who changed a row and when.
+- **Tiller's guide for AI** sits at the bottom: how a Tiller spreadsheet works and the ground rules. Tiller maintains it, and the skill never changes it. Your own rules go in "What may AI change?"
 
 ## Try it
 
 1. Connect the Tiller and Google Sheets connectors.
-2. Add the skill: upload this folder to Claude's skills.
+2. Add the skill. In Claude, paste this one line and click Save on the card that appears:
+   ```
+   Install the AI Context Interview skill from https://raw.githubusercontent.com/TillerHQ/ai-skills/main/skills/ai-context-interview/SKILL.md
+   ```
+   Or upload this folder to Claude's skills.
 3. Ask: "Set up my AI Context."
 
 Afterward, [Good Morning, Money](../good-morning-money/), [Category Health Check](../category-health-check/) and [Receipt & Check Capture](../receipt-check-capture/) read your Context tab automatically when the Google Sheets connector is connected. In any other chat, start with "read my Context tab first."

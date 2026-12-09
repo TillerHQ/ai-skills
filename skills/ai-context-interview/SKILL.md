@@ -13,7 +13,6 @@ Fills in the **Context** tab of a Tiller spreadsheet through a short, friendly i
 - **Google Sheets connector:** copy in the Context template if needed, and read and write the Context tab (the Tiller connector can't see it).
 - The Sheets connector sometimes answers "service unavailable"; retry once before treating a call as failed.
 - If the Sheets connector is missing, run the interview anyway and finish with the answers as Key · Answer rows the user can paste into the tab.
-- No AI Rules tab yet? The Context tab points to one. Don't create it; mention it in the wrap-up.
 
 ## Settings
 
@@ -29,13 +28,16 @@ Fills in the **Context** tab of a Tiller spreadsheet through a short, friendly i
 
 ## The tab's conventions
 
-- **Rows 1–2** are a note for people and a line for AI tools. Row 3 is the header: **Key · Question · Answer · Updated**. Find the columns by these header names, not by letter.
+- **The header** is the first row whose column A says `Key`: **Key · Question · Answer · Updated**. Rows above it are notes for people and AI tools. Find the header and the columns by these labels, not by row number or letter.
+- **Two sections.** The owner's rows run from the header down to a few blank rows. Below the blanks, the row whose column A starts with `TILLER GUIDE FOR AI` begins **Tiller's guide** (keys `tiller.*` and `ai.*`), protected with a warning. Tiller maintains it and template updates replace it. Read it as background; never edit, move or insert rows in it.
+- **New rows go in the owner's section.** Insert above the blank rows that separate the two sections, and keep those blanks.
 - **One fact per row.** The Key is stable: update a row by its Key; never add a second row with the same Key.
 - **Repeating rows** are numbered: `person.1`, `person.2`, `goal.1`, `goal.2`. Fill the first blank one. For another, insert a row directly below the last row of that kind with the next number, and copy its Question.
 - **Notes** (`note.YYYY-MM-DD`) are facts learned from the data that the user confirmed. The template ends with a placeholder row (`note.YYYY-MM-DD` · "Learned and confirmed (AI adds these)"). The **first** note replaces that placeholder in place: overwrite its Key, Question, Answer and Updated; don't add a row and don't delete one. Later notes go at the top of the notes block, newest first. If two notes share a date, add `-2`, `-3`.
 - A note's **Question** is a short topic ("Property tax", "Insurance"). Its Updated stamp names who confirmed it: `Claude (Sam confirmed) · 2026-12-04`.
 - **Updated** gets the stamp from Settings whenever you write a row. Leave it alone on rows you didn't change.
-- **Never change** rows 1–3, the Key or Question of template rows, or any other tab (including AI Rules).
+- **Never change** the rows above the header, the header itself, the Key or Question of template rows, Tiller's guide, or any other tab.
+- **Owner rules go in `help.limits`.** If the user wants a rule of their own ("never touch my budgets"), write it there, not in Tiller's guide.
 - **Write answers as plain text** with `update_spreadsheet` → `updateCells` using `stringValue`, so nothing is read as a formula or a date.
 
 ## How answers should read
@@ -87,7 +89,7 @@ If the user mentions a lasting change in passing while doing something else, off
 
 ## Guardrails
 
-- Change only the Context tab, and only the rows the user approved. The only other change is adding that tab from the template.
+- Change only the owner's section of the Context tab, and only the rows the user approved. The only other change is adding that tab from the template.
 - Ask, don't assume. A blank answer is better than a wrong one.
 - Don't judge goals or spending. Reflect them back plainly.
 - Not financial, tax or legal advice: this skill records context; it doesn't recommend.

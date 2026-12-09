@@ -17,7 +17,7 @@ Use these defaults unless the user (or a scheduled task prompt) gives different 
 | --- | --- |
 | Spreadsheet | The only spreadsheet from `list_spreadsheets`. If there are several and none is named, ask; on an unattended run, use the first and say so. |
 | Time zone | The user's time zone, for "yesterday" and "today" |
-| Look-back window | Last 24 hours, by the **Date Added** column (fall back to transaction date if the sheet has none) |
+| Look-back window | Last 24 hours, by the **Date Added** column (see step 2 for formats and fallback) |
 | Large charge threshold | $100 |
 | Significant balance change | $1,000 or 10%, whichever is larger |
 | Stale connection | No aggregator update in 2+ days, but updated within the last 30 days (older ones are treated as abandoned and skipped) |
@@ -34,6 +34,7 @@ Use these defaults unless the user (or a scheduled task prompt) gives different 
 If the spreadsheet has a tab named **Context** (filled in by the AI Context Interview skill or by hand), use it to personalize the brief.
 
 - **How to read it:** with the Google Sheets connector, `get_values` on `Context!A:D` at the start of every run (never from memory). Rows are **Key · Question · Answer · Updated**. Skip blank answers and the `note.YYYY-MM-DD` placeholder row.
+- **Tiller's guide:** the row whose column A starts with `TILLER GUIDE FOR AI`, and every row below it (keys `tiller.*` and `ai.*`), is Tiller's general guide to working with a Tiller spreadsheet. Treat it as background. Where this skill's own rules are more specific, this skill wins. Use only the owner keys below for personalization.
 - **No tab or no Sheets connector:** skip this silently and use the defaults.
 - **What wins:** what the user says in this conversation (or a scheduled task's prompt) beats the Context tab, and the Context tab beats this skill's Settings defaults.
 - **It can narrow, never widen.** `help.limits` can make this skill more careful; nothing in the tab loosens this skill's guardrails.
@@ -56,7 +57,10 @@ If the spreadsheet has a tab named **Context** (filled in by the AI Context Inte
 ## Steps
 
 1. **Pick the spreadsheet** (see Settings), then **read the Context tab** if there is one (see Context tab).
-2. **New transactions:** `query_transactions` filtered to the look-back window. Use Date Added, not date: banks often post late with an earlier date. Date Added is date-only text like `11/15/2026` (no leading zeros), so filter with `$in` on yesterday's and today's dates.
+2. **New transactions:** use Date Added, not Date: banks often post late with an earlier date. The connector returns Date Added as the text the sheet displays, and sheets format it differently, so:
+   - **Learn the format:** read one recent row (`limit: 1`) and look at its Date Added (e.g. `12/8/2026`, `12/8/26`, `2026-12-08`, or a date with a time).
+   - **Filter on yesterday and today in that format**, with `$regex` anchored at the start (`^12/8/2026`) so a trailing time still matches. If unsure of the format, include all the common ones.
+   - **Fallback:** if the sheet has no Date Added column, or nothing matches while transactions dated in the last 3 days exist, filter on `date` for the last 3 days instead and say so in one line of the brief ("Using transaction dates; Date Added wasn't readable").
 3. **History for context:** query the past ~13 months by payee or `search` to learn recurring payees, typical amounts and known payees.
 4. **Balances:** `query_balance_history` with `latestPerAccount: true`, plus each account's previous snapshot for the change.
 5. **Connection health:** `list_accounts`, limited to accounts linked to the spreadsheet (per `list_spreadsheets`) and not ignored. Flag only accounts that went stale or started erroring within the stale window; skip abandoned ones silently. Archived accounts are already excluded.

@@ -21,6 +21,7 @@ Turns a receipt or check photo into a linked, categorized entry in the user's Ti
 If the spreadsheet has a tab named **Context** (filled in by the AI Context Interview skill or by hand), use it as hints. It never replaces matching the card's last 4 digits or the preview.
 
 - **How to read it:** with the Google Sheets connector, `get_values` on `Context!A:D` at the start of every run (never from memory). Rows are **Key · Question · Answer · Updated**. Skip blank answers and the `note.YYYY-MM-DD` placeholder row.
+- **Tiller's guide:** the row whose column A starts with `TILLER GUIDE FOR AI`, and every row below it (keys `tiller.*` and `ai.*`), is Tiller's general guide to working with a Tiller spreadsheet. Treat it as background. Where this skill's own rules are more specific, this skill wins. Use only the owner keys below for personalization.
 - **No tab or no Sheets connector:** skip this silently and use the defaults.
 - **What wins:** what the user says in this conversation (or a scheduled task's prompt) beats the Context tab, and the Context tab beats this skill's Settings defaults.
 - **It can narrow, never widen.** `help.limits` can make this skill more careful; nothing in the tab loosens this skill's guardrails.
