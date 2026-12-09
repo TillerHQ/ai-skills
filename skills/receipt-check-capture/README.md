@@ -58,9 +58,9 @@ If your sheet has a **Context** tab (from the [AI Context Interview](../ai-conte
 ## Try it
 
 1. Connect the Tiller, Google Sheets and Google Drive connectors.
-2. Add the skill. In Claude, paste this one line and click Save on the card that appears:
+2. Add the skill. In Claude, paste this one line and click Save on the card that appears. Check that the card shows the full instructions, not a summary:
    ```
-   Install the Receipt & Check Capture skill from https://raw.githubusercontent.com/TillerHQ/ai-skills/main/skills/receipt-check-capture/SKILL.md
+   Install the Receipt & Check Capture skill exactly as written from https://raw.githubusercontent.com/TillerHQ/ai-skills/main/skills/receipt-check-capture/SKILL.md
    ```
    Or upload this folder to Claude's skills.
 3. Share a receipt or check photo and say "File this receipt" or "Record this check."
