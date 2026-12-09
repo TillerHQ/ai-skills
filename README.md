@@ -26,6 +26,13 @@ You'll need the Tiller connector (MCP: `https://ai-tools.tillermoney.com/mcp`) i
 - **Claude, by upload:** download the skill folder as a zip and upload it in Claude's skills settings.
 - **ChatGPT, Gemini and others:** copy the SKILL.md text into a Project, custom GPT or Gem as instructions.
 
+### Remove a skill
+
+- **Claude:** switch the skill off or delete it in Claude's skills settings.
+- **ChatGPT, Gemini and others:** remove the instructions from the Project, GPT or Gem.
+- **Connectors stay connected.** Disconnect the Tiller, Google Sheets or Drive connector separately if nothing else uses it.
+- **Some skills leave things behind** (a scheduled task, a Drive folder, your Context tab). Each skill's README has a "Remove it" section.
+
 ## The Context tab
 
 Your sheet can hold a **Context** tab: who's in your household, your goals, one-offs, and how you want AI to help. The [AI Context Interview](skills/ai-context-interview/) skill fills it in, or you can type into it yourself.

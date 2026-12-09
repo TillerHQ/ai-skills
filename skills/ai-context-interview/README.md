@@ -44,6 +44,12 @@ One row per fact, four columns: **Key · Question · Answer · Updated**. Add it
 
 Afterward, [Good Morning, Money](../good-morning-money/), [Category Health Check](../category-health-check/) and [Receipt & Check Capture](../receipt-check-capture/) read your Context tab automatically when the Google Sheets connector is connected. In any other chat, start with "read my Context tab first."
 
+## Remove it
+
+Switch the skill off or delete it in Claude's skills settings (or remove the instructions from your Project, GPT or Gem). Your connectors stay connected; disconnect them separately if nothing else uses them.
+
+- **Your Context tab stays.** It's your data, and other skills and AI tools can still read it. Delete the tab yourself if you don't want it.
+
 ## Privacy
 
 It writes only to the Context tab, and only what you approve. It never saves account numbers, balances or exact income, and you can leave anything out. The answers live in your spreadsheet, not in an AI company's memory, so they go wherever your sheet goes. Keep that in mind if you share the sheet.

@@ -32,6 +32,13 @@ I have found Claude's internal email delivery is unreliable so I am using a [Res
 
 Edit the Settings table at the top of SKILL.md: large-charge threshold, which balances to show, accounts to ignore, tone ("plain" drops the emoji).
 
+## Remove it
+
+Switch the skill off or delete it in Claude's skills settings (or remove the instructions from your Project, GPT or Gem). Your connectors stay connected; disconnect them separately if nothing else uses them.
+
+- **Delete its scheduled task too.** Removing the skill doesn't stop a daily brief you scheduled; delete it under Scheduled tasks.
+- **If you set up email,** revoke the API key in your Resend account.
+
 ## Privacy
 
 Read-only: it never edits your transactions. Keep API keys and account numbers out of the skill and out of anything you share.

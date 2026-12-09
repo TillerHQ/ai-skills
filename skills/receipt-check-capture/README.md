@@ -69,6 +69,13 @@ If your sheet has a **Context** tab (from the [AI Context Interview](../ai-conte
 
 Edit the Settings table in SKILL.md: Drive folder name, match window, tip range, link label.
 
+## Remove it
+
+Switch the skill off or delete it in Claude's skills settings (or remove the instructions from your Project, GPT or Gem). Your connectors stay connected; disconnect them separately if nothing else uses them.
+
+- **Your images stay** in the "Tiller Receipts" folder in Google Drive, and the 🧾 links in your sheet keep pointing to them.
+- **Placeholder rows that never merged stay** in Transactions. Find them by a Transaction ID starting with `match:`; uncashed checks also have a Description starting with `Check #`.
+
 ## Privacy
 
 Receipt images stay private in your own Drive and are never shared by link. Only the last 4 digits of a card or check account number are used, and check images are saved only after redaction and your OK. It never changes the amount, date or description of a bank transaction. It writes only the link, Note, and (with your OK) the category.

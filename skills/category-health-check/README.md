@@ -26,6 +26,10 @@ If your sheet has a **Context** tab (from the [AI Context Interview](../ai-conte
 
 Edit the Settings table in SKILL.md: review window, what counts as underused or too broad.
 
+## Remove it
+
+Switch the skill off or delete it in Claude's skills settings (or remove the instructions from your Project, GPT or Gem). Your connectors stay connected; disconnect them separately if nothing else uses them. Nothing stays behind: this skill never changes your sheet.
+
 ## Privacy
 
 Read-only: it recommends changes but never makes them. Your sheet stays exactly as it was.
