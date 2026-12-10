@@ -4,7 +4,7 @@
 
 Similar to Tiller's "Hello Money", "Good Morning, Money" 😉 is an AI-driven version that you can fully customize. 
 
-This skill creates a short daily brief from your Tiller spreadsheet: a plain-English summary first, then big charges, new payees, possible fraud, subscriptions, upcoming bills, uncashed checks (recorded with [Receipt & Check Capture](../receipt-check-capture/)), balances and bank connections that need attention.
+This skill creates a short daily brief from your Tiller spreadsheet: a plain-English summary first, then big charges, new payees, possible fraud, subscriptions, upcoming bills, receipts and checks waiting to match (placeholders from [Receipt & Check Capture](../receipt-check-capture/) that look ready to merge, uncashed checks, receipts that never matched; [Match & Reconcile](../match-reconcile/) does the merging), balances and bank connections that need attention.
 
 Tell Claude if/how you'd like the content delivered. 
 
