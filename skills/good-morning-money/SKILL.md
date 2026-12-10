@@ -26,6 +26,7 @@ Use these defaults unless the user (or a scheduled task prompt) gives different 
 | Upcoming bills window | Next 5 days |
 | Uncategorized and tidy-up window | Last 30 days |
 | Uncashed check age | 30 days |
+| Stale receipt age | 10 days |
 | Tone | Playful, emoji-led, brief ("plain" drops emoji and wordplay) |
 | Email delivery | Off. To turn on, see Delivery. |
 
@@ -78,14 +79,18 @@ If the spreadsheet has a tab named **Context** (filled in by the AI Context Inte
 - **Transaction notes:** if a transaction, or an earlier one from the same merchant and amount, has a Note or Tags, describe it by that note. The sheet is the user's memory; corrections there should change future briefs.
 - **Subscriptions:** only if the same merchant charged a similar amount (within ~10%) monthly or yearly (look 11–13 months back). Varying amounts or several charges a month (rentals, app-store purchases) are purchases, not subscriptions. Call out yearly renewals ("🔄 Annual renewal") and price increases.
 - **Coming up:** recurring bills likely due in the upcoming window.
-- **Uncashed checks:** checks recorded by Receipt & Check Capture that haven't cleared. Query rows whose `transactionId` starts with `match:` (`$regex: "^match:"`) and whose `description` starts with `Check #` (`$regex: "^Check #"`), dated more than the uncashed check age ago. A merged row no longer has a `match:` ID, so it drops off by itself. One line each: "Check #1042 · Lakeside Builders: $1,097, uncashed 34 days." Skip any check the user's notes or Context tab say is expected to sit (e.g. a deposit for later).
+- **Waiting to match:** placeholder rows, whose `transactionId` starts with `match:` (`$regex: "^match:"`), added by Receipt & Check Capture or by hand. A placeholder is a check if its description starts with `Check #`, `Check ·` or `Deposit · Check`; otherwise it's a receipt. Report only; this skill never merges or deletes.
+  - **Ready to merge:** a placeholder with a posted (not Pending) row that isn't a placeholder, on the same account, with exactly the same amount, dated from 2 days before to 10 days after the placeholder (checks: 1 day before to 45 days after). One line with the count, naming them if 3 or fewer: "2 receipts look ready to merge (Blue Door Café, Judah Street Coffee): run Match & Reconcile." This is a hint; Match & Reconcile applies the full rules before merging anything.
+  - **Uncashed checks:** check placeholders older than the uncashed check age with nothing ready. One line each: "Check #1042 · Lakeside Builders: $1,097, uncashed 34 days."
+  - **Stale receipts:** receipt placeholders older than the stale receipt age with nothing ready: "Fog City Taqueria $48 from Nov 18 hasn't matched; the final charge may differ."
+  - Merged rows lose their `match:` ID, so they drop off by themselves. Skip any placeholder the user's notes or Context tab say is expected to sit (e.g. a deposit for later).
 - **Balance swings** past the threshold, with a likely reason.
 
 ## Format
 
 1. **Summary first, no emoji:** 2–4 short sentences of plain prose, inverted-pyramid style. Most important first (anything needing action, like possible fraud or a broken connection), then the biggest money moves, then everything else in one closing clause. Someone who reads only the first sentence gets the key point. No greeting or date in the summary.
 2. **Sections**, in this order, only those with content. Every item under a header is a bullet (`what — amount (account)`), never a bare paragraph:
-   🚨 Check these · 🔌 Connection trouble · 💸 Big charges · 💰 Money in · 👋 New faces · 🔁 Subscriptions · 📅 Coming up · ✏️ Uncashed checks · 📈📉 Balance moves · 📝 Noted · 💳 Balances · 🏷️ Uncategorized · 🧹 Sheet tidy-up
+   🚨 Check these · 🔌 Connection trouble · 💸 Big charges · 💰 Money in · 👋 New faces · 🔁 Subscriptions · 📅 Coming up · 🧾 Waiting to match · 📈📉 Balance moves · 📝 Noted · 💳 Balances · 🏷️ Uncategorized · 🧹 Sheet tidy-up
 3. **💳 Balances** is always included, one account per line, using short account names ("Checking", "Visa"). Credit cards as amount owed. If a balance is older than 24 hours, mark it "⏳ as of <Mon D>".
 4. Use a fitting emoji per item when it adds meaning: 🏠 mortgage/rent, 🚗 car, ⚡ utilities, 🛒 groceries, 💳 card payment, 🎉 paycheck, ↩️ refund, 🔺 price increase.
 5. Balance moves: 📈 for up, 📉 for down; include the change and the new balance. Whole dollars unless cents matter. Light wordplay welcome ("Netflix wants $2 more 👀"), never at the expense of accuracy. No sign-off.

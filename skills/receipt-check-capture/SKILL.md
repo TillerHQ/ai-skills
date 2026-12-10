@@ -1,6 +1,6 @@
 ---
 name: receipt-check-capture
-description: "Snap a photo of a receipt or a check and file it into a Tiller spreadsheet: read it, match the card or checking account, store the image in Google Drive (checks redacted first), and either annotate the transaction that already posted or add a placeholder row that Tiller's matcher merges when the charge or check clears. Use when the user shares a receipt or check photo, or asks to capture, file or record a receipt or a check they wrote."
+description: "Snap a photo of a receipt or a check and file it into a Tiller spreadsheet: read it, match the card or checking account, store the image in Google Drive (checks redacted first), and either annotate the transaction that already posted or add a placeholder row that merges with the bank's row when the charge or check clears (via Tiller's matcher or the Match & Reconcile skill). Use when the user shares a receipt or check photo, or asks to capture, file or record a receipt or a check they wrote."
 ---
 
 # Receipt & Check Capture
@@ -12,7 +12,7 @@ Turns a receipt or check photo into a linked, categorized entry in the user's Ti
 - **Tiller connector** (MCP): find transactions and accounts; write plain-text cells such as Category and Note text. It writes values as text, so it **can't** create a working link.
 - **Google Sheets connector:** write the `=HYPERLINK(...)` formula (`update_formulas`), read existing cells and links (`get_spreadsheet` with `userEnteredValue` and `hyperlink`), and add placeholder rows (`insert_dimension` + `update_formulas`).
 - **Google Drive connector:** store the receipt image and get its link.
-- Placeholder rows rely on Tiller's transaction matcher (Google Sheets only). If the user's sheet doesn't have it, use the attach-later fallback.
+- **Helper skill (optional): Match & Reconcile** merges placeholder rows with the bank's row once it posts. Tiller's own matcher does this during a fill for some accounts; for everyone else, Match & Reconcile does it on request or daily. This skill doesn't need it to capture, but without either one a placeholder stays a duplicate until the user merges it.
 - If the Sheets connector is missing, ask the user to connect it. Don't fall back to a plain-text link.
 - **Checks only:** saving a check image needs code execution (Python with Pillow; Tesseract OCR helps) to redact it first. Without it, record the check's details but don't save the image.
 
@@ -43,11 +43,10 @@ If the spreadsheet has a tab named **Context** (filled in by the AI Context Inte
 | --- | --- |
 | Spreadsheet | The only one from `list_spreadsheets`; if several and none named, ask |
 | Drive folder | "Tiller Receipts", created by the Google Drive connector on the first run (see First run) |
-| Match window | ±5 days from the receipt date |
-| Tip range | Final charge from the receipt total up to 130% of it (tip-likely businesses only) |
+| Match window | Bank date from 2 days before to 10 days after the receipt date |
 | Link label | 🧾 Receipt |
 | Confirm before writing | On: show what will be written and wait for "yes" |
-| Check match window | From the date written on the check to today (checks clear late) |
+| Check match window | Bank date from 1 day before to 45 days after the date written on the check (checks clear late) |
 | Save check images | On: always a redacted copy, shown to the user before upload. The user can say no for any check. |
 | Uncashed check age | 30 days (Good Morning, Money flags older pending checks) |
 
@@ -66,17 +65,18 @@ Run this check at the start of every capture; it only asks the user anything the
 ## Steps
 
 0. **Read the Context tab** if there is one (see Context tab), and run **First run** (above).
-1. **Receipt or check?** If the photo is a check (payee line, written-out amount, the row of bank numbers along the bottom), follow **Checks** instead of steps 1–9.
+1. **Receipt or check?** If the photo is a check (payee line, written-out amount, the row of bank numbers along the bottom), follow **Checks** instead of steps 1–8.
    **Read the receipt.** Extract merchant, date, time, subtotal, tax, printed tip, handwritten tip, total, card brand and last 4 digits, payment type (card, cash, check), and line items. Note anything unreadable rather than guessing.
 2. **Settle the tip.**
    - If a handwritten tip and/or total is legible, use the handwritten total.
-   - If the business is one where people usually tip (restaurant, café, bar, salon, spa, taxi or rideshare, delivery) and the tip can't be read confidently, ask: "Did you add a tip? If so, how much?" Use the answer to set the final amount.
+   - If the business is one where people usually tip (restaurant, café, bar, salon, spa, taxi or rideshare, delivery) and the tip can't be read confidently, ask: "Was there a tip? If so, what was the final charge?" Matching needs the exact amount, so ask for the final charge, not a percentage. A tip amount is fine too; add it to the printed total.
+   - If they don't know, use the printed total and put "tip unknown" in Note. The charge won't match exactly; Match & Reconcile lists it as a near miss for the user to confirm.
    - Otherwise use the printed total.
 3. **Match the account.** Compare the receipt's last 4 digits with the `Account #` of accounts linked to the spreadsheet (`list_spreadsheets`, `list_accounts`). One match: use it. None or several: ask which account. Cash: ask whether to record it, and in which (manual) account.
-4. **Look for the bank transaction first.** `query_transactions` on that account within the match window, with an amount equal to the final amount (or within the tip range if the tip is still unknown). Use merchant-name similarity to break ties.
+4. **Look for the bank transaction first.** `query_transactions` on that account within the match window, with an amount exactly equal to the final amount. Only **posted** rows count: skip Pending rows (the bank replaces them when they post, and they often leave out the tip) and rows whose Transaction ID starts with `match:` or `manual:`. Use merchant-name similarity to break ties.
    - **One clear match:** annotate it (steps 6–7). Don't add a row.
    - **Several possible matches:** show them and ask.
-   - **No match:** add a placeholder row (step 8).
+   - **No match** (or only a pending one): add a placeholder row (step 8).
 5. **Store the image.** Save the photo to the Tiller Receipts folder (see First run), named `YYYY-MM-DD Merchant $Amount`, sharing restricted to the user. Put the line items and tip in the file's description, so itemization stays searchable without new sheet columns. Get the file's link.
 6. **Find the row** (Sheets connector).
    - Read the header row (`Transactions!1:1`) to get the column letters for Transaction ID, Note, and any column named Link, Receipt or Attachment (case-insensitive).
@@ -96,14 +96,13 @@ Run this check at the start of every capture; it only asks the user anything the
      - Never append at the bottom unless that's where the date belongs in an oldest-first sheet.
    - **Insert and match formatting.** Get the Transactions sheet's `sheetId` (`get_spreadsheet`, `sheets.properties`), then `insert_dimension` with ROWS at that position (`inheritFromBefore: false` when it's row 2, so it doesn't take the header's look). Then copy a neighboring data row's formatting onto the new row (`update_spreadsheet` → `copyPaste` with `PASTE_FORMAT`), so dates, amounts and Date Added display the way the rest of each column does.
    - Write the whole row in one `update_formulas` call, in header order, so Sheets parses it as if typed: dates become dates, numbers stay numbers, formulas work. If any text value starts with `=`, `+`, `-` or `@`, prefix it with `'` so it stays text. The row holds:
-     - **Transaction ID:** `match:` + a unique ID, so Tiller's matcher merges the bank charge into this row instead of adding a duplicate. For cash with no bank side, use `manual:` + a unique ID.
+     - **Transaction ID:** `match:` + a unique ID. That prefix is what Tiller's matcher and Match & Reconcile look for to merge the bank charge with this row. For cash with no bank side, use `manual:` + a unique ID.
      - **Date** as M/D/YYYY, so Sheets stores it as a date. **Description:** the merchant. **Amount:** a negative number, the final amount including tip.
      - **Category:** from the merchant's past transactions when there's a clear pattern; otherwise ask or leave blank.
-     - **Account fields** from step 3: Account, Account #, Account ID, Institution, so the matcher can use them.
+     - **Account fields** from step 3: Account, Account #, Account ID, Institution. Merging requires the same account, so fill all of them.
      - The bookkeeping columns (below) and the link and Note as in step 7.
    - Re-read the new row and confirm the Transaction ID is the new one, the link works, and Date, Amount, Month and Week read back as dates and numbers.
-   - Tell the user the row is a placeholder until the bank charge arrives.
-9. **Attach-later fallback** (no matcher): don't add a row. Keep the receipt in Drive and, on a later run (or in a daily brief), match it to the posted charge and annotate as in steps 6–7.
+   - Tell the user the row is a placeholder until the bank charge arrives, and how it will merge (see Merging later).
 
 ## Checks
 
@@ -113,7 +112,7 @@ For a check the user wrote (or is about to hand someone). Same tools, same previ
    - **The two amounts must agree.** If they don't, show both and ask; never pick one.
    - Keep only the **last 4 digits** of the account number. Never write the full account number anywhere: not the sheet, Drive, file names, descriptions or chat summaries.
 2. **Match the account:** compare those last 4 digits with the `Account #` of checking accounts linked to the spreadsheet. None or several: ask.
-3. **Look for the cleared check first:** `query_transactions` on that account, amount equal to the check (negative), dated within the check match window. Prefer rows whose Check Number equals the check's number, or whose description mentions a check.
+3. **Look for the cleared check first:** `query_transactions` on that account, amount exactly equal to the check (negative), posted (not Pending), dated within the check match window. A row with a different Check Number is never the match. Prefer rows whose Check Number equals the check's number, or whose description mentions a check.
    - **One clear match (already cleared):** update that row in place (steps 6–7). No new row. Replace a generic Description, fill a blank Note with the memo linked to the check image, and fill a blank Check Number. Leave anything the user already wrote.
    - **No match:** add a placeholder row (step 8) with the fields below, plus **Date:** the date written on the check, **Amount:** negative, and **Category:** from the payee's past transactions when there's a clear pattern (otherwise ask or leave blank).
 4. **Fields for a check:**
@@ -128,7 +127,7 @@ For a check the user wrote (or is about to hand someone). Same tools, same previ
    - Save as a new JPEG from the flattened pixels, then **show the redacted image to the user** and wait for an OK. If anything sensitive is still visible, widen the boxes and show it again, or skip saving.
    - Upload to the Drive folder as `YYYY-MM-DD Check 1042 Payee $Amount`. File description: payee, memo, both amounts; never account numbers. Delete the local original and redacted copies afterward.
    - No code execution, or the user says no: don't save the image; record the details only.
-6. **Uncashed checks:** a placeholder check row keeps its `match:` Transaction ID until the bank's row merges into it. Tell the user that Good Morning, Money will flag it if it's still pending after the uncashed check age.
+6. **Uncashed checks:** a placeholder check row keeps its `match:` Transaction ID until it's merged with the bank's row (see Merging later). Tell the user that Good Morning, Money will flag it if it's still uncashed after the uncashed check age.
 7. **Checks you received** (a deposit): same flow with a positive amount. Description: `Deposit · Check #<number> · <From>`. Note: the memo. Match against deposit rows ("Deposit", "Mobile Deposit") in the receiving account.
 
 Preview for a check:
@@ -140,6 +139,15 @@ Note: Deck deposit · Check Number: 1042
 Action: add placeholder (not cleared yet)   or   update the cleared "CHECK 1042" (Dec 12, -$1,097.00)
 Image: redacted copy (account number and signature blacked out), shown before upload
 ```
+
+## Merging later
+
+A placeholder is meant to become one row with the bank's transaction once it posts. This skill doesn't do that merge; after adding a placeholder, say in one line how it will happen:
+
+- **Match & Reconcile is available** (it's in the skills you can use): "When it posts, Match & Reconcile will merge it, or I can check now." If the user has a daily Match & Reconcile task, just say it'll be picked up.
+- **It isn't:** "Tiller merges this automatically for some accounts. If you see a duplicate after it posts, the Match & Reconcile skill can merge it." Mention its install line once per conversation: `Install the Match & Reconcile skill exactly as written from https://raw.githubusercontent.com/TillerHQ/ai-skills/main/skills/match-reconcile/SKILL.md`
+
+Never merge or delete rows yourself in this skill.
 
 ## Bookkeeping columns
 

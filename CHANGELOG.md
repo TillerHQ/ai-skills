@@ -2,6 +2,9 @@
 
 ## 2026-12-10
 
+- New skill: **Match & Reconcile** merges `match:` placeholder rows with the bank transactions they stand for. Hard gates (same account, exact amount, posted only, a 2-day-before to 10-day-after window for receipts and 1 day before to 45 days after for checks, no conflicting check number), unique both ways, Sure/Maybe/Stale tiers with near misses, and a preview. The bank row is kept; the placeholder's details move onto it before the placeholder is deleted. Runs daily as a scheduled task in report-only mode, or auto-merges Sure pairs if you opt in after a warning.
+- Receipt & Check Capture: points to Match & Reconcile for merging instead of an attach-later fallback; asks "Was there a tip? If so, what was the final charge?" instead of matching a tip range; skips pending rows when looking for the posted charge; never matches a check with a different check number; check window is now 45 days.
+- Good Morning, Money: "🧾 Waiting to match" replaces "Uncashed checks", adding placeholders that look ready to merge and receipts that never matched.
 - Receipt & Check Capture: a first-run setup creates the Tiller Receipts folder (with your OK) and suggests the Receipt and Source columns; placeholder rows go where their date belongs and copy their neighbors' formatting, so Date Added follows the column's format.
 
 ## 2026-12-09
