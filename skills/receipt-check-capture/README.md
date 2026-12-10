@@ -40,7 +40,7 @@ Placeholder rows need Tiller's transaction matcher, which works only in Google S
 
 ## Optional columns
 
-The skill never adds columns, but on the first run it suggests the two most useful ones (Receipt and Source) if you have none. Add them at the far right of Transactions. It uses these if your sheet has them:
+The skill never adds columns, but on the first run it suggests the two most useful ones (Receipt and Source) if you have none. It uses these if your sheet has them:
 
 | Column | What it gets |
 | --- | --- |

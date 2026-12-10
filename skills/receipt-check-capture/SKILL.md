@@ -62,7 +62,6 @@ Run this check at the start of every capture; it only asks the user anything the
 3. **Suggest optional columns (first run only).** Read the Transactions header row. If the sheet has none of the columns below, suggest them in the same message; never add columns yourself:
    - **Receipt** (or Link, or Attachment): the 🧾 link goes here and Note keeps a short description ("Latte, scone + $2 tip"). Without it, the link takes over Note.
    - **Source**: marks rows this skill added ("Receipt & Check Capture").
-   - Tell them to add the columns at the far right of Transactions, never between columns Tiller fills, and that the skill picks them up on the next run.
 
 ## Steps
 
