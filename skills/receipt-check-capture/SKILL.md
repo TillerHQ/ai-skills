@@ -42,7 +42,7 @@ If the spreadsheet has a tab named **Context** (filled in by the AI Context Inte
 | Setting | Default |
 | --- | --- |
 | Spreadsheet | The only one from `list_spreadsheets`; if several and none named, ask |
-| Drive folder | "Tiller Receipts" (create if missing) |
+| Drive folder | "Tiller Receipts", created by the Google Drive connector on the first run (see First run) |
 | Match window | ±5 days from the receipt date |
 | Tip range | Final charge from the receipt total up to 130% of it (tip-likely businesses only) |
 | Link label | 🧾 Receipt |
@@ -51,9 +51,21 @@ If the spreadsheet has a tab named **Context** (filled in by the AI Context Inte
 | Save check images | On: always a redacted copy, shown to the user before upload. The user can say no for any check. |
 | Uncashed check age | 30 days (Good Morning, Money flags older pending checks) |
 
+## First run
+
+Run this check at the start of every capture; it only asks the user anything the first time.
+
+1. **Find the folder.** Search Drive for a folder named "Tiller Receipts". Claude's Google Drive connector can only add files to folders it created itself, so use one that it created (check with `get_file_metadata`; it must allow adding files). If there are several it can write to, ask which one.
+2. **No usable folder means this is the first run.** Before doing anything else, tell the user in one short message and wait for an OK:
+   - "I'll create a private **Tiller Receipts** folder in your Google Drive for your receipt and check images. The Drive connector can only save into folders it created, so a folder you make yourself won't work."
+   - Then create it with the Drive connector, sharing restricted to the user.
+3. **Suggest optional columns (first run only).** Read the Transactions header row. If the sheet has none of the columns below, suggest them in the same message; never add columns yourself:
+   - **Receipt** (or Link, or Attachment): the 🧾 link goes here and Note keeps a short description ("Latte, scone + $2 tip"). Without it, the link takes over Note.
+   - **Source**: marks rows this skill added ("Receipt & Check Capture").
+
 ## Steps
 
-0. **Read the Context tab** if there is one (see Context tab).
+0. **Read the Context tab** if there is one (see Context tab), and run **First run** (above).
 1. **Receipt or check?** If the photo is a check (payee line, written-out amount, the row of bank numbers along the bottom), follow **Checks** instead of steps 1–9.
    **Read the receipt.** Extract merchant, date, time, subtotal, tax, printed tip, handwritten tip, total, card brand and last 4 digits, payment type (card, cash, check), and line items. Note anything unreadable rather than guessing.
 2. **Settle the tip.**
@@ -65,7 +77,7 @@ If the spreadsheet has a tab named **Context** (filled in by the AI Context Inte
    - **One clear match:** annotate it (steps 6–7). Don't add a row.
    - **Several possible matches:** show them and ask.
    - **No match:** add a placeholder row (step 8).
-5. **Store the image.** Save the photo to the Drive folder named `YYYY-MM-DD Merchant $Amount`, sharing restricted to the user. Put the line items and tip in the file's description, so itemization stays searchable without new sheet columns. Get the file's link.
+5. **Store the image.** Save the photo to the Tiller Receipts folder (see First run), named `YYYY-MM-DD Merchant $Amount`, sharing restricted to the user. Put the line items and tip in the file's description, so itemization stays searchable without new sheet columns. Get the file's link.
 6. **Find the row** (Sheets connector).
    - Read the header row (`Transactions!1:1`) to get the column letters for Transaction ID, Note, and any column named Link, Receipt or Attachment (case-insensitive).
    - Read the Transaction ID column in chunks (rows 2–500, then 501–1000, …) until the ID is found. Recent rows are usually near the top.
@@ -77,14 +89,19 @@ If the spreadsheet has a tab named **Context** (filled in by the AI Context Inte
    - Set a category (Tiller connector) only if the transaction is uncategorized and the user agrees. When you do, also set Categorized By and Categorized Date (below).
    - **Verify:** re-read the cell and confirm `hyperlink` is the Drive link. If it came back as text, report that and stop.
 8. **Add a placeholder row** (Sheets connector), when the charge hasn't posted:
-   - **Always put it in row 2, directly below the header.** Get the Transactions sheet's `sheetId` (`get_spreadsheet`, `sheets.properties`), then `insert_dimension` with ROWS, startIndex 1, endIndex 2, `inheritFromBefore: false`, so the new row takes the data rows' formatting instead of the header's. Never append at the bottom.
-   - Write the whole row to `Transactions!2:2` in one `update_formulas` call, in header order, so Sheets parses it as if typed: dates become dates, numbers stay numbers, formulas work. If any text value starts with `=`, `+`, `-` or `@`, prefix it with `'` so it stays text. The row holds:
+   - **Put it where its date belongs.** Read the Date column (by its header) from the top in chunks. Most sheets are newest first:
+     - **Newest first:** insert directly above the first row whose Date is on or before the new row's date, so it lands at the top of its day.
+     - **Oldest first:** insert directly below the last row whose Date is on or before the new row's date.
+     - **No clear order:** insert in row 2, directly below the header.
+     - Never append at the bottom unless that's where the date belongs in an oldest-first sheet.
+   - **Insert and match formatting.** Get the Transactions sheet's `sheetId` (`get_spreadsheet`, `sheets.properties`), then `insert_dimension` with ROWS at that position (`inheritFromBefore: false` when it's row 2, so it doesn't take the header's look). Then copy a neighboring data row's formatting onto the new row (`update_spreadsheet` → `copyPaste` with `PASTE_FORMAT`), so dates, amounts and Date Added display the way the rest of each column does.
+   - Write the whole row in one `update_formulas` call, in header order, so Sheets parses it as if typed: dates become dates, numbers stay numbers, formulas work. If any text value starts with `=`, `+`, `-` or `@`, prefix it with `'` so it stays text. The row holds:
      - **Transaction ID:** `match:` + a unique ID, so Tiller's matcher merges the bank charge into this row instead of adding a duplicate. For cash with no bank side, use `manual:` + a unique ID.
      - **Date** as M/D/YYYY, so Sheets stores it as a date. **Description:** the merchant. **Amount:** a negative number, the final amount including tip.
      - **Category:** from the merchant's past transactions when there's a clear pattern; otherwise ask or leave blank.
      - **Account fields** from step 3: Account, Account #, Account ID, Institution, so the matcher can use them.
      - The bookkeeping columns (below) and the link and Note as in step 7.
-   - Re-read row 2 and confirm the Transaction ID is the new one, the link works, and Date, Amount, Month and Week read back as dates and numbers.
+   - Re-read the new row and confirm the Transaction ID is the new one, the link works, and Date, Amount, Month and Week read back as dates and numbers.
    - Tell the user the row is a placeholder until the bank charge arrives.
 9. **Attach-later fallback** (no matcher): don't add a row. Keep the receipt in Drive and, on a later run (or in a daily brief), match it to the posted charge and annotate as in steps 6–7.
 
@@ -133,14 +150,14 @@ Fill these on every placeholder row, but only for columns the sheet already has 
 | Month | Formula off the row's Date cell: `=EOMONTH(A5,-1)+1` (first of the month) |
 | Week | Formula off the row's Date cell: `=A5-WEEKDAY(A5)+1` (Sunday starting the week) |
 | Full Description | Same text as Description |
-| Date Added | Current date and time |
+| Date Added | Current date and time, as a date value (see below) |
 | Categorized By | `Receipt & Check Capture` |
-| Categorized Date | Current date and time (only when a category is set) |
+| Categorized Date | Current date and time, as a date value (only when a category is set) |
 | Source | `Receipt & Check Capture` |
 
-- In the formulas, replace `A5` with the row's actual Date cell: the Date column from the header row, in row 2 (e.g. `=EOMONTH(A2,-1)+1`). Use plain per-row formulas, never ARRAYFORMULA.
+- In the formulas, replace `A5` with the row's actual Date cell: the Date column from the header row, in the new row (e.g. `=EOMONTH(A2,-1)+1` for row 2). Use plain per-row formulas, never ARRAYFORMULA.
 - Write formulas with `update_formulas`; other write tools may store them as text.
-- Write timestamps as fixed values in the user's time zone (e.g. `11/21/2026 14:05:00`), never `=NOW()`, which would keep changing.
+- Write timestamps as date values in the user's time zone (e.g. `11/21/2026 14:05:00` through `update_formulas`, which Sheets stores as a date), never `=NOW()`, which would keep changing. Don't format them yourself: the formatting copied from a neighboring row decides whether the time shows.
 - On an existing bank transaction, change only Categorized By and Categorized Date, and only when the skill sets the category. Leave the other columns as Tiller filled them.
 
 ## Confirm, then report
