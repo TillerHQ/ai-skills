@@ -9,7 +9,7 @@ Snap a photo of a receipt and file it into your Tiller sheet. The AI reads the r
 - **Reads the receipt:** merchant, date, total, tax, tip, card last 4 and line items. Line items go in the Drive file's description, so your sheet doesn't need new columns.
 - **Asks about tips:** at restaurants, salons, rideshare and other places where people tip, it asks if the tip isn't clear.
 - **Finds the transaction first:** searches the matching account within ±5 days. One clear match gets the link. Several possible matches: it asks.
-- **Adds a placeholder** when nothing has posted: a row at the top of Transactions that Tiller's matcher merges when the bank charge arrives.
+- **Adds a placeholder** when nothing has posted: a row placed by date among your transactions (newest-first sheets get it at the top of its day), formatted like its neighbors, which Tiller's matcher merges when the bank charge arrives.
 - **Handles checks too** (see below).
 - **Shows a preview** and waits for your "yes" before writing anything.
 
@@ -34,13 +34,13 @@ The original photo still lives in your chat and on your phone; the skill only co
 | **Google Sheets** | Write the 🧾 Receipt link (the Tiller connector writes plain text only, so links need Sheets) and add placeholder rows |
 | **Google Drive** | Store the receipt images |
 
-**Let the connector create the Tiller Receipts folder.** Claude's Google Drive connector can only see files and folders it created itself, not the rest of your Drive. Let the skill create "Tiller Receipts" on its first run. A folder you make yourself is invisible to the connector. This keeps the AI's Drive access limited to your receipts.
+**The first run sets things up.** The skill offers to create a private "Tiller Receipts" folder in your Google Drive, and waits for your OK. Claude's Google Drive connector can only save into folders it created, so let the skill make the folder rather than making it yourself. The folder stays usable even if you remove and reinstall the skill. The first run also suggests optional columns (below) if your sheet has none of them.
 
 Placeholder rows need Tiller's transaction matcher, which works only in Google Sheets. Without it, the skill keeps the receipt in Drive and links it once the charge posts. Excel isn't supported.
 
 ## Optional columns
 
-The skill never adds columns. It uses these if your Transactions sheet already has them:
+The skill never adds columns, but on the first run it suggests the two most useful ones (Receipt and Source) if you have none. Add them at the far right of Transactions. It uses these if your sheet has them:
 
 | Column | What it gets |
 | --- | --- |

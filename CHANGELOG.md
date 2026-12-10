@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-10
+
+- Receipt & Check Capture: a first-run setup creates the Tiller Receipts folder (with your OK) and suggests the Receipt and Source columns; placeholder rows go where their date belongs and copy their neighbors' formatting, so Date Added follows the column's format.
+
 ## 2026-12-09
 
 - One-line install prompts now say "exactly as written" and remind you to check the save card, since some AI tools summarize web pages instead of copying them.
