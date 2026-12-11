@@ -94,14 +94,15 @@ Run this check at the start of every capture; it only asks the user anything the
      - **Oldest first:** insert directly below the last row whose Date is on or before the new row's date.
      - **No clear order:** insert in row 2, directly below the header.
      - Never append at the bottom unless that's where the date belongs in an oldest-first sheet.
-   - **Insert and match formatting.** Get the Transactions sheet's `sheetId` (`get_spreadsheet`, `sheets.properties`), then `insert_dimension` with ROWS at that position (`inheritFromBefore: false` when it's row 2, so it doesn't take the header's look). Then copy a neighboring data row's formatting onto the new row (`update_spreadsheet` → `copyPaste` with `PASTE_FORMAT`), so dates, amounts and Date Added display the way the rest of each column does.
+   - **Insert the row.** Get the Transactions sheet's `sheetId` (`get_spreadsheet`, `sheets.properties`), then `insert_dimension` with ROWS at that position (`inheritFromBefore: false` when it's row 2, so it doesn't take the header's look).
    - Write the whole row in one `update_formulas` call, in header order, so Sheets parses it as if typed: dates become dates, numbers stay numbers, formulas work. If any text value starts with `=`, `+`, `-` or `@`, prefix it with `'` so it stays text. The row holds:
      - **Transaction ID:** `match:` + a unique ID. That prefix is what Tiller's matcher and Match & Reconcile look for to merge the bank charge with this row. For cash with no bank side, use `manual:` + a unique ID.
      - **Date** as M/D/YYYY, so Sheets stores it as a date. **Description:** the merchant. **Amount:** a negative number, the final amount including tip.
      - **Category:** from the merchant's past transactions when there's a clear pattern; otherwise ask or leave blank.
      - **Account fields** from step 3: Account, Account #, Account ID, Institution. Merging requires the same account, so fill all of them.
      - The bookkeeping columns (below) and the link and Note as in step 7.
-   - Re-read the new row and confirm the Transaction ID is the new one, the link works, and Date, Amount, Month and Week read back as dates and numbers.
+   - **Then match formatting.** After the values are written, copy a neighboring data row's formatting onto the new row (`update_spreadsheet` → `copyPaste` with `PASTE_FORMAT`), so dates, amounts and Date Added display the way the rest of each column does. Do this after writing, not before: entering a date-time makes Sheets switch that cell to a date-time format, replacing any format copied earlier.
+   - Re-read the new row and confirm the Transaction ID is the new one, the link works, Date, Amount, Month and Week read back as dates and numbers, and Date Added displays the same way as the row below it.
    - Tell the user the row is a placeholder until the bank charge arrives, and how it will merge (see Merging later).
 
 ## Checks
@@ -165,7 +166,7 @@ Fill these on every placeholder row, but only for columns the sheet already has 
 
 - In the formulas, replace `A5` with the row's actual Date cell: the Date column from the header row, in the new row (e.g. `=EOMONTH(A2,-1)+1` for row 2). Use plain per-row formulas, never ARRAYFORMULA.
 - Write formulas with `update_formulas`; other write tools may store them as text.
-- Write timestamps as date values in the user's time zone (e.g. `11/21/2026 14:05:00` through `update_formulas`, which Sheets stores as a date), never `=NOW()`, which would keep changing. Don't format them yourself: the formatting copied from a neighboring row decides whether the time shows.
+- Write timestamps as date values in the user's time zone (e.g. `11/21/2026 14:05:00` through `update_formulas`, which Sheets stores as a date), never `=NOW()`, which would keep changing. Don't set a format by hand: re-apply the neighboring row's formatting after writing (step 8), since entering a date-time sets the cell's format to date-time; the neighbor's format then decides whether the time shows.
 - On an existing bank transaction, change only Categorized By and Categorized Date, and only when the skill sets the category. Leave the other columns as Tiller filled them.
 
 ## Confirm, then report
