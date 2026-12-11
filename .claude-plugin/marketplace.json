@@ -1,0 +1,15 @@
+{
+  "name": "tiller",
+  "owner": { "name": "Tiller", "url": "https://tiller.com" },
+  "metadata": {
+    "description": "Tiller's AI skills for your Tiller spreadsheet."
+  },
+  "plugins": [
+    {
+      "name": "tiller-ai-skills",
+      "source": "./",
+      "description": "Good Morning, Money, Category Health Check, AI Context Interview, Receipt & Check Capture, and Match & Reconcile. Needs the Tiller connector.",
+      "homepage": "https://github.com/TillerHQ/ai-skills"
+    }
+  ]
+}

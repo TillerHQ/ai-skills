@@ -1,0 +1,9 @@
+{
+  "name": "tiller-ai-skills",
+  "description": "AI skills for your Tiller spreadsheet: Good Morning, Money daily brief, Category Health Check, AI Context Interview, Receipt & Check Capture, and Match & Reconcile. Needs the Tiller connector (https://ai-tools.tillermoney.com/mcp).",
+  "author": { "name": "Tiller", "url": "https://tiller.com" },
+  "homepage": "https://github.com/TillerHQ/ai-skills",
+  "repository": "https://github.com/TillerHQ/ai-skills",
+  "license": "MIT",
+  "keywords": ["tiller", "personal finance", "budgeting", "spreadsheet", "receipts"]
+}
