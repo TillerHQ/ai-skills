@@ -57,7 +57,9 @@ A bank row is a **candidate** for a placeholder only if **all** of these hold. N
 6. **Check numbers don't conflict:** if both rows have a Check Number and they differ, it's not a candidate. A missing number on either side is fine.
 7. **Not already claimed:** the bank row has no receipt link of its own (link column empty, Note not a `=HYPERLINK`).
 
-A bank row whose Note or Category already differs from the placeholder's still passes the gates, but it's a **conflict**: the pair can only be Maybe.
+A bank row whose **Note** already differs from the placeholder's still passes the gates, but it's a **conflict**: the pair can only be Maybe.
+
+**Category never conflicts.** The placeholder was made on purpose by a person (or the capture skill on their behalf), so its Category wins. The bank row's Category was usually set later by AutoCat or by someone categorizing without knowing a placeholder was waiting, often long before this skill runs. When both are set and differ, the merge overwrites the bank row's Category with the placeholder's, and the preview and report show it (`Shopping → Restaurants`). If the placeholder's Category is blank, the bank row keeps its own.
 
 ## Tiers
 
@@ -66,8 +68,8 @@ After the gates, sort each placeholder:
 - **Sure:** exactly one candidate, **and** that bank row is a candidate for no other placeholder (unique both ways), **and**:
   - **Receipt:** the bank date is within the close date, or the bank description shares a clear word with the placeholder's merchant (ignore case, punctuation, store numbers and words like "SQ *", "TST*", "POS").
   - **Check:** the Check Numbers match, or the bank row looks like a check (description contains "check", "chk", "draft" or the check's number; for a check received, "deposit").
-  - And there's no conflict (the bank row's Note and Category are blank or the same as the placeholder's).
-- **Maybe:** passes the gates but isn't Sure: several candidates, a bank row two placeholders both want, a weak signal (receipt posted 6–10 days later with an unrelated name; check with a non-check description), or a Note or Category conflict. Ask about each one; never auto-merge.
+  - And there's no Note conflict (the bank row's Note is blank or the same as the placeholder's). A differing Category doesn't block Sure.
+- **Maybe:** passes the gates but isn't Sure: several candidates, a bank row two placeholders both want, a weak signal (receipt posted 6–10 days later with an unrelated name; check with a non-check description), or a Note conflict. Ask about each one; never auto-merge.
 - **Waiting:** no candidate yet, still inside its window. Say nothing unless asked, except a check older than the uncashed check age.
 - **Stale:** no candidate and past its window (receipts after the stale age, checks after 45 days). Report it with any **near misses**: posted rows on the same account in the window whose amount is within 25% (a tip that changed, a split charge, a currency conversion). Near misses are hints for the user, never merged.
 
@@ -85,23 +87,23 @@ After the gates, sort each placeholder:
 
 **Keep the bank row; move the user's details onto it; then delete the placeholder.** The bank row keeps its Transaction ID, Date, Amount and every Tiller-filled column, so future fills still recognize it. If anything fails halfway, the worst case is a leftover duplicate, never a lost transaction.
 
-1. **Re-read both rows** right before writing (Sheets `get_spreadsheet` on each row, found by Transaction ID with `userEnteredValue` and `hyperlink`). If either changed since the preview, or the bank row now has a Note, link or different Category, stop that pair and ask.
+1. **Re-read both rows** right before writing (Sheets `get_spreadsheet` on each row, found by Transaction ID with `userEnteredValue` and `hyperlink`). If either changed since the preview, or the bank row now has a Note or link it didn't have at preview, stop that pair and ask. A bank-row Category that changed since the preview is fine to overwrite only if the preview showed the overwrite; otherwise stop and ask.
 2. **Copy from the placeholder onto the bank row**, only for columns the sheet has, only where the placeholder has a value:
    - **Description** (the user's or the capture skill's name for it). Full Description keeps the bank's original.
-   - **Category**, and if the sheet has them, Categorized By (`Match & Reconcile`) and Categorized Date (now, as a date value via `update_formulas`).
+   - **Category** (it replaces the bank row's, even if that one is set), and if the sheet has them, Categorized By (`Match & Reconcile`) and Categorized Date (now, as a date value via `update_formulas`).
    - **Note**, **Tags**, and the **link column** (Link, Receipt or Attachment). Copy formulas exactly as entered with `update_formulas`; copy plain text with `update_transactions`.
    - **Check Number**, only if the bank's is blank.
    - Never copy Date, Amount, Transaction ID, Account fields, Institution, Status, Source, Date Added or Full Description.
 3. **Verify** the bank row: re-read it and confirm each copied value (and that `hyperlink` came back as the link, not text). If anything is off, stop and report; don't delete.
 4. **Delete the placeholder** with `delete_transactions` using its `match:` Transaction ID (unique, so nothing else can be hit). Re-query to confirm it's gone. If the delete fails, report that one duplicate remains and where.
-5. **Keep undo details** for the report: the placeholder's Transaction ID, Date, Amount, Description, Category and Note, and the bank row it merged into. Google Sheets' version history (File > Version history) can also restore it.
+5. **Keep undo details** for the report: the placeholder's Transaction ID, Date, Amount, Description, Category and Note, the bank row it merged into, and the bank row's Category before the merge if it was overwritten. Google Sheets' version history (File > Version history) can also restore it.
 
 ## Preview
 
 ```
 Ready to merge (Sure)
 🧾 Blue Door Café · Nov 20 · -$14.63 · Atmos Visa
-   → posted Nov 21 "BLUE DOOR CAFE SEATTLE" -$14.63 · keeps your description, Eating Out, 🧾 link
+   → posted Nov 21 "BLUE DOOR CAFE SEATTLE" -$14.63 · keeps your description, 🧾 link · Category Shopping → Eating Out
 ✏️ Check #1042 · Lakeside Builders · Dec 7 · -$1,097.00 · Joint Checking
    → cleared Dec 19 "CHECK 1042" -$1,097.00 · keeps payee, Home Improvement, memo link
 

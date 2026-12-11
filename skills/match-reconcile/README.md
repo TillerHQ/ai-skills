@@ -20,7 +20,7 @@ Without this skill, placeholders still merge wherever Tiller's matcher is on; ot
 1. Finds every `match:` row in your sheet.
 2. Looks for the bank transaction each one stands for, using strict rules (below).
 3. Shows you a preview: **Sure** pairs, **Maybe** pairs that need your call, and **Stale** placeholders that never matched (with near misses, like a charge that's a little higher because the tip changed).
-4. After you approve, copies your description, category, note, receipt link, tags and check number onto the **bank's row**, checks they landed, then deletes the placeholder.
+4. After you approve, copies your description, category, note, receipt link, tags and check number onto the **bank's row**, checks they landed, then deletes the placeholder. Your category wins: if AutoCat or someone else already categorized the bank row differently, the merge replaces it with yours and the preview shows the change.
 
 The bank's row is the one kept: its date, amount, Transaction ID and other Tiller columns stay as Tiller filled them, so future fills still recognize it. If anything fails partway, you're left with a duplicate, never a lost transaction. Every merge is listed in the report with the placeholder's original values, so you can undo it by hand, or roll back with File > Version history.
 
@@ -41,7 +41,7 @@ Then it must be **unique both ways**: one bank row for the placeholder, and no o
 
 **Receipts vs. checks.** Receipts usually post within days, so a Sure receipt match also needs the bank date within 5 days or a merchant name that clearly matches. Checks can sit for weeks, so the date barely counts; instead a Sure check match needs a matching check number or a bank description that looks like a check ("CHECK 1042"). Checks cashed more than 45 days later are left for you to reconcile by hand.
 
-Anything that passes the gates but isn't clear-cut (several candidates, a note or category on the bank row that differs from yours, a weak name match) is a **Maybe**, and the skill asks.
+Anything that passes the gates but isn't clear-cut (several candidates, a note on the bank row that differs from yours, a weak name match) is a **Maybe**, and the skill asks.
 
 ## Run it daily
 
