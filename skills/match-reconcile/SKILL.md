@@ -90,13 +90,13 @@ After the gates, sort each placeholder:
 1. **Re-read both rows** right before writing (Sheets `get_spreadsheet` on each row, found by Transaction ID with `userEnteredValue` and `hyperlink`). If either changed since the preview, or the bank row now has a Note or link it didn't have at preview, stop that pair and ask. A bank-row Category that changed since the preview is fine to overwrite only if the preview showed the overwrite; otherwise stop and ask.
 2. **Copy from the placeholder onto the bank row**, only for columns the sheet has, only where the placeholder has a value:
    - **Description** (the user's or the capture skill's name for it). Full Description keeps the bank's original.
-   - **Category** (it replaces the bank row's, even if that one is set), and if the sheet has them, Categorized By (`Match & Reconcile`) and Categorized Date (now, as a date value via `update_formulas`).
+   - **Category** (it replaces the bank row's, even if that one is set), and if the sheet has them, Categorized By (`Match & Reconcile`), Categorized Date (now, as a date value via `update_formulas`) and **Categorization Notes**: `From placeholder (<the placeholder's Categorized By, or "manual" if blank>)`. Always overwrite Categorization Notes when the Category is written, even with a blank placeholder note, so a stale AutoCat note (e.g. `Stage 3: LLM`) never sits next to a category it didn't pick. If the placeholder's Category is blank, leave Category, Categorized By, Categorized Date and Categorization Notes as the bank row has them.
    - **Note**, **Tags**, and the **link column** (Link, Receipt or Attachment). Copy formulas exactly as entered with `update_formulas`; copy plain text with `update_transactions`.
    - **Check Number**, only if the bank's is blank.
    - Never copy Date, Amount, Transaction ID, Account fields, Institution, Status, Source, Date Added or Full Description.
 3. **Verify** the bank row: re-read it and confirm each copied value (and that `hyperlink` came back as the link, not text). If anything is off, stop and report; don't delete.
 4. **Delete the placeholder** with `delete_transactions` using its `match:` Transaction ID (unique, so nothing else can be hit). Re-query to confirm it's gone. If the delete fails, report that one duplicate remains and where.
-5. **Keep undo details** for the report: the placeholder's Transaction ID, Date, Amount, Description, Category and Note, the bank row it merged into, and the bank row's Category before the merge if it was overwritten. Google Sheets' version history (File > Version history) can also restore it.
+5. **Keep undo details** for the report: the placeholder's Transaction ID, Date, Amount, Description, Category and Note, the bank row it merged into, and the bank row's Category, Categorized By and Categorization Notes before the merge if they were overwritten. Google Sheets' version history (File > Version history) can also restore it.
 
 ## Preview
 
