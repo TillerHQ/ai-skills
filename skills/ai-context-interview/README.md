@@ -24,7 +24,7 @@ No Sheets connector? The skill still runs the interview and gives you rows to pa
 
 ## The Context tab
 
-One row per fact, four columns: **Key · Question · Answer · Updated**. Add it from Tiller's template library, or let the skill copy it in for you.
+One row per fact, four columns: **Key · Question · Answer · Updated**. Add it from Tiller's template library, copy it yourself from the [Context template](https://docs.google.com/spreadsheets/d/1g4jXeDRXUT0nvndN2AzRqI-tHiWGvc7zFUY_Mn7lJKc/edit) (right-click the **Context** tab → Copy to → Existing spreadsheet, then rename "Copy of Context" to **Context**), or let the skill copy it in for you.
 
 - **Key** (e.g. `goal.1`, `person.2`) lets the skill update one answer without duplicating it. You can ignore it.
 - **One row per person and per goal**, so your household and goals can grow.
