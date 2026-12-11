@@ -23,13 +23,14 @@ skills/<skill-name>/
 
 You'll need the Tiller connector (MCP: `https://ai-tools.tillermoney.com/mcp`) in your AI tool. Some skills need other connectors too (Receipt & Check Capture, Match & Reconcile and AI Context Interview use Google Sheets); each skill's README lists them. With the Google Sheets connector, every skill also reads your [Context tab](#the-context-tab).
 
+- **Claude, as a plugin (all skills, updates automatically):** in Claude, open Customize > Plugins > Add marketplace, enter `TillerHQ/ai-skills`, then install **tiller-ai-skills**. Click Update on the marketplace (or turn on Sync automatically) to get new versions. If you added any of these skills one at a time before, remove those copies first so you don't have two of each.
 - **Claude, one line:** paste `Install the <Skill Name> skill exactly as written from https://raw.githubusercontent.com/TillerHQ/ai-skills/main/skills/<skill-name>/SKILL.md` and click Save on the card that appears. Each skill's README has its exact line. "Exactly as written" matters: some AI tools summarize web pages, so check that the card shows the full instructions. If it looks shortened, upload the zip instead.
 - **Claude, by upload:** download the skill folder as a zip and upload it in Claude's skills settings.
 - **ChatGPT, Gemini and others:** copy the SKILL.md text into a Project, custom GPT or Gem as instructions.
 
 ### Remove a skill
 
-- **Claude:** switch the skill off or delete it in Claude's skills settings.
+- **Claude:** switch the skill off or delete it in Claude's skills settings. If you installed the plugin, uninstall **tiller-ai-skills** under Customize > Plugins (or switch off just the skills you don't want), and remove the marketplace if you like.
 - **ChatGPT, Gemini and others:** remove the instructions from the Project, GPT or Gem.
 - **Connectors stay connected.** Disconnect the Tiller, Google Sheets or Drive connector separately if nothing else uses it.
 - **Some skills leave things behind** (a scheduled task, a Drive folder, your Context tab). Each skill's README has a "Remove it" section.
