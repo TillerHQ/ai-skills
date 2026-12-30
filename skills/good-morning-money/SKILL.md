@@ -74,7 +74,7 @@ If the spreadsheet has a tab named **Context** (filled in by the AI Context Inte
 - **Large charges** over the threshold. For known recurring payments use familiar words: "You just paid the mortgage," "Car insurance went out."
 - **Money in:** paychecks, refunds, credits ("Your paycheck landed").
 - **New payees:** merchants with no prior history in the sheet.
-- **Possible fraud** — flag calmly, don't accuse: small "test" charges under $5 from unfamiliar merchants; a new payee with an odd amount; foreign or garbled merchant names; duplicates (same merchant and amount within ~2 days); activity on a rarely used account.
+- **Possible fraud** — if the Unusual Activity skill is available, run its detectors and review (Stage 1 and 2) on today's new transactions and put its "Worth a look" items here, with its one-line explanations (no reason codes in the brief). Otherwise, flag calmly, don't accuse: small "test" charges under $5 from unfamiliar merchants; a new payee with an odd amount; foreign or garbled merchant names; duplicates (same merchant and amount within ~2 days); activity on a rarely used account.
 - **The Context tab and the user's notes come first.** Known payments and one-offs from the Context tab are described, not flagged.
 - **Transaction notes:** if a transaction, or an earlier one from the same merchant and amount, has a Note or Tags, describe it by that note. The sheet is the user's memory; corrections there should change future briefs.
 - **Subscriptions:** only if the same merchant charged a similar amount (within ~10%) monthly or yearly (look 11–13 months back). Varying amounts or several charges a month (rentals, app-store purchases) are purchases, not subscriptions. Call out yearly renewals ("🔄 Annual renewal") and price increases.

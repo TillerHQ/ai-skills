@@ -8,6 +8,7 @@ Skills that put AI to work on your Tiller spreadsheet, the financial record you 
 | [Category Health Check](skills/category-health-check/) | A read-only review of your categories over 1–3 years, with recommendations you can spot-check. | Prototype |
 | [AI Context Interview](skills/ai-context-interview/) | A short interview that fills in the Context tab of your sheet (household, goals, what's changing, how you want help) so any AI knows you. | Prototype |
 | [Receipt & Check Capture](skills/receipt-check-capture/) | Snap a receipt or check: it's linked to the matching transaction, or added as a placeholder until it posts or clears. Check images are redacted before saving. | Prototype |
+| [Unusual Activity](skills/unusual-activity/) | Flags new transactions worth a look (card testing, duplicates, subscription jumps, trials turning paid, new P2P payees, out-of-area charges) with plain-English reasons, using rules first and AI review second. Read-only. | Prototype |
 | [Match & Reconcile](skills/match-reconcile/) | Merges placeholder rows (from Receipt & Check Capture or typed by hand) with the bank transactions once they post, using strict matching and a preview. Can run daily. | Prototype |
 
 ## Use a skill
@@ -65,5 +66,5 @@ Tiller is not liable for data loss, errors, or decisions made based on these ski
 
 ## Privacy
 
-Skills read your sheet through the Tiller connector. Category Health Check never changes anything. Receipt & Check Capture writes links, notes and placeholder rows after you confirm a preview, and keeps receipt images private in your own Drive. Match & Reconcile copies your details onto the bank's row and deletes the placeholder, after you approve (or daily, only if you turn on auto-merge). AI Context Interview writes only to the Context tab, after you approve each round. Never put API keys or account numbers in a skill or a shared prompt.
+Skills read your sheet through the Tiller connector. Category Health Check never changes anything. Unusual Activity only reads, except for a "this was me" / "not me" tag after you confirm. Receipt & Check Capture writes links, notes and placeholder rows after you confirm a preview, and keeps receipt images private in your own Drive. Match & Reconcile copies your details onto the bank's row and deletes the placeholder, after you approve (or daily, only if you turn on auto-merge). AI Context Interview writes only to the Context tab, after you approve each round. Never put API keys or account numbers in a skill or a shared prompt.
 
