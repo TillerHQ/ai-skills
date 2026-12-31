@@ -34,7 +34,9 @@ Each code adds points. Three or more after the AI review is **Worth a look**; tw
 
 ## Feedback lives in your sheet
 
-"This was me" adds the tag `unusual:ok` (plus the reason codes, like `unusual:card_test`) to the transaction's Tags. "Not me" adds `unusual:not-me` and reminds you to call your bank. Nothing else changes, and it asks before tagging. Ask "how is unusual activity doing?" for a scorecard of which detectors are useful and which are noisy.
+"This was me" adds the tag `unusual:ok` (plus the reason codes, like `unusual:card_test`) to the transaction's Tags. "Not me" adds `unusual:not-me` and reminds you to call your bank. Nothing else changes, and it asks before tagging.
+
+Tags is an optional column. If your sheet doesn't have one, it writes "✓ This was me" or "✗ Not me" in the transaction's Note instead, but only when the Note is blank, and it suggests adding a **Tags** column for cleaner tracking. It never adds columns itself. Ask "how is unusual activity doing?" for a scorecard of which detectors are useful and which are noisy.
 
 To stop flags for a whole merchant or payee ("Rosa's Venmo payments are the dog walker"), save it in your Context tab with [AI Context Interview](../ai-context-interview/).
 
@@ -74,7 +76,7 @@ Switch the skill off or delete it in Claude's skills settings (or uninstall the 
 
 ## Privacy
 
-Read-only except the feedback tags, which it adds only after you say yes. It never contacts your bank or a merchant, and never puts account numbers or amounts into a web search.
+Read-only except feedback (a tag, or a Note if you have no Tags column), which it writes only after you say yes. It never contacts your bank or a merchant, and never puts account numbers or amounts into a web search.
 
 ## Use at your own risk
 

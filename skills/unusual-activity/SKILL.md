@@ -16,7 +16,7 @@ Keep the stages separate and keep the reason codes exact: this skill is a protot
 
 ## Needs
 
-- **Tiller connector** (MCP): `query_transactions`, `list_spreadsheets`, `list_accounts`. Writes only Tags, and only when the user confirms (see Feedback).
+- **Tiller connector** (MCP): `query_transactions`, `list_spreadsheets`, `list_accounts`. Writes only feedback (Tags, or Note if there's no Tags column), and only when the user confirms (see Feedback).
 - **Optional:** Google Sheets connector, to read the Context tab. **Code execution** (Python) makes the statistics exact; without it, compute carefully by hand and round generously toward *not* flagging.
 
 ## Context tab
@@ -61,7 +61,7 @@ Work with Tiller's columns by header name. What each detector uses:
 ## Stage 1: profile and score
 
 1. **Pick the spreadsheet; read the Context tab.**
-2. **Get the new transactions.** Skip ones tagged `unusual:ok` or `unusual:not-me` (already reviewed), accounts in Ignore accounts, and transfers between the user's own accounts (category type Transfer **and** a matching opposite amount on another linked account within 3 days). Keep P2P payments even if categorized as Transfer.
+2. **Get the new transactions.** Skip ones already reviewed: tagged `unusual:ok` or `unusual:not-me`, or (in sheets without Tags) with a Note starting `✓ This was me` or `✗ Not me`. Also skip accounts in Ignore accounts, and transfers between the user's own accounts (category type Transfer **and** a matching opposite amount on another linked account within 3 days). Keep P2P payments even if categorized as Transfer.
 3. **Build only the profile you need**, from the history window, with targeted queries rather than reading everything:
    - **Merchant history** for each new merchant key: first-seen date, count, amounts (median, MAD), dates (for cadence), and any Tags or Note on past rows.
    - **Recurring series:** first group a merchant's charges into amount bands (charges within 10% of each other), because one merchant can bill several plans (two Adobe subscriptions, one ~$11 and one ~$43, a week apart every month). A band with 3+ charges at a steady cadence (weekly, monthly ±4 days, yearly ±10 days) is a series; its expected amount is its most recent charge. Drift and double-billing are judged within a series, never across bands.
@@ -85,7 +85,7 @@ Work with Tiller's columns by header name. What each detector uses:
 | `NEW_MERCHANT` | Merchant never seen (only adds to another code; never flags alone) | 1 |
 | `RARE_ACCOUNT` | Activity on an account with fewer than 3 transactions in the previous 90 days | 1 |
 
-   **Softeners** (subtract, never below 0): the transaction or an earlier one from the same merchant has a Note, or is tagged `unusual:ok` (−2); the user's Context tab names it (−3); category is Income from a known payer (−3).
+   **Softeners** (subtract, never below 0): the transaction or an earlier one from the same merchant has a Note, or is marked "this was me" by tag or Note (−2); the user's Context tab names it (−3); category is Income from a known payer (−3).
 
 5. **Candidates** are transactions scoring 2 or more. If there are none, say so in one line and stop: "Nothing worth a look in the last 24 hours (12 new transactions checked)."
 
@@ -125,13 +125,22 @@ Reply "this was me" or "not me" for any of these.
 
 Feedback is what makes this better, and it lives in the sheet so any tool can read it:
 
+**With a Tags column** (check the Transactions headers first; Tags is optional in Tiller sheets):
+
 - **"This was me"** → add the tag `unusual:ok`, plus one tag per reason code it was flagged for, lowercase (`unusual:card_test`).
 - **"Not me"** → add `unusual:not-me` and the reason-code tags, then remind the user to contact their bank. Don't change anything else.
-- Show the change and get a yes (one yes can cover several), then write with `update_transactions`, keeping any existing Tags (comma-separated). Never tag on an unattended run.
-- Future runs skip tagged transactions, and an `unusual:ok` on a merchant softens later flags for it.
+- Keep any existing Tags (comma-separated).
+
+**Without a Tags column:**
+
+- Say once per conversation: "Your sheet has no Tags column, so I'll note this in the transaction's Note instead. For cleaner tracking, add a column named **Tags** anywhere on Transactions (Tiller recognizes it)." Never add, rename or move columns yourself.
+- **Blank Note:** write plain text `✓ This was me (Unusual Activity: card test)` or `✗ Not me (Unusual Activity: card test)`, naming the reason codes in words.
+- **Note already has something** (text or a link): leave it alone, and tell the user this one can't be remembered until there's a Tags column.
+
+**Either way:** show the change and get a yes (one yes can cover several), then write with `update_transactions`. Never write feedback on an unattended run. Future runs skip reviewed transactions, and a "this was me" on a merchant softens later flags for it.
 - **"Never flag X"** for a whole merchant or payee: suggest saving it as a note in the Context tab with the AI Context Interview skill.
 
-**Scorecard:** when asked "how is unusual activity doing?", count transactions tagged `unusual:ok` and `unusual:not-me` over the last 90 days (filter Tags with `$regex`), broken down by their reason-code tags, and report how many flags of each kind were real. A detector that's almost always "this was me" needs tuning; say so.
+**Scorecard:** when asked "how is unusual activity doing?", count transactions marked this-was-me and not-me over the last 90 days (Tags with `$regex`, or Note starting `✓ This was me` / `✗ Not me`), broken down by reason code, and report how many flags of each kind were real. A detector that's almost always "this was me" needs tuning; say so.
 
 ## Scheduled
 
@@ -139,7 +148,7 @@ Runs well daily, after the morning bank fill. On a scheduled run: report only, n
 
 ## Guardrails
 
-- Read-only except the two feedback tags, and only after a yes.
+- Read-only except feedback (a tag, or a Note when there's no Tags column and the Note is blank), and only after a yes.
 - Never call anything fraud; never accuse a merchant or a person by name of wrongdoing.
 - Never put account numbers (beyond the last 4), full card numbers or balances into a web search or any link.
 - When in doubt, FYI rather than "Worth a look"; a quiet report people trust beats a noisy one they ignore.
