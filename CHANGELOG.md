@@ -3,7 +3,7 @@
 ## 2026-12-30
 
 - New skill: **Unusual Activity** flags new transactions worth a look. A rules-based pass scores each one against the user's own history (medians and MAD; merchants, recurring series by amount band, places, daily baselines) with reason codes: `CARD_TEST`, `DUPLICATE`, `RECURRING_DOUBLE`, `RECURRING_DRIFT_UP`, `TRIAL_CONVERTED`, `NEW_MERCHANT_ODD_AMOUNT`, `GEO_NEW`, `VELOCITY`, `NEW_P2P_PAYEE`, `NEW_MONEY_IN`. The AI reviews only candidates, dismisses false positives and explains the rest. "This was me" / "not me" feedback is stored as Tags (`unusual:ok`, `unusual:not-me`, plus reason codes) for a per-detector scorecard. Written as a prototype of a possible backend service.
-- Good Morning, Money uses Unusual Activity's detectors for 🚨 Check these when both are installed.
+- Good Morning, Money no longer has its own fraud rules: 🚨 Check these comes from Unusual Activity (installed, or read from GitHub), with price increases and trials turning paid in 🔁 Subscriptions.
 
 ## 2026-12-10
 

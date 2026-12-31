@@ -9,6 +9,8 @@ A quick, skimmable daily brief built from the user's Tiller spreadsheet using th
 
 **Optional:** the Google Sheets connector, to read the spreadsheet's Context tab (see Context tab).
 
+**Companion skill: Unusual Activity** does all the possible-fraud and surprise detection for this brief (see Possible fraud). This skill has no detection rules of its own.
+
 ## Settings
 
 Use these defaults unless the user (or a scheduled task prompt) gives different values.
@@ -73,11 +75,15 @@ If the spreadsheet has a tab named **Context** (filled in by the AI Context Inte
 
 - **Large charges** over the threshold. For known recurring payments use familiar words: "You just paid the mortgage," "Car insurance went out."
 - **Money in:** paychecks, refunds, credits ("Your paycheck landed").
-- **New payees:** merchants with no prior history in the sheet.
-- **Possible fraud** — if the Unusual Activity skill is available, run its detectors and review (Stage 1 and 2) on today's new transactions and put its "Worth a look" items here, with its one-line explanations (no reason codes in the brief). Otherwise, flag calmly, don't accuse: small "test" charges under $5 from unfamiliar merchants; a new payee with an odd amount; foreign or garbled merchant names; duplicates (same merchant and amount within ~2 days); activity on a rarely used account.
+- **New payees:** merchants with no prior history in the sheet (unless Unusual Activity already put them in 🚨 Check these).
+- **Possible fraud and surprises come from the Unusual Activity skill.** Don't apply detection rules of your own.
+  - **Get its instructions:** use the Unusual Activity skill if it's available (it may appear as `tiller-ai-skills:unusual-activity`). If not, download `https://raw.githubusercontent.com/TillerHQ/ai-skills/main/skills/unusual-activity/SKILL.md` (with curl where you can run code) and follow it as written.
+  - **Run** its Stage 1 and Stage 2 on the same new transactions this brief covers, report-only: no questions, no tags.
+  - **Place its results:** "Worth a look" items go in 🚨 Check these, with its one-line explanations. A `RECURRING_DRIFT_UP` or `TRIAL_CONVERTED` FYI goes in 🔁 Subscriptions (🔺 or 🆓); other FYIs go in 📝 Noted. Leave out the reason codes. Don't list the same transaction again in 💸 Big charges or 👋 New faces.
+  - **If neither works** (no skill, no download), skip 🚨 Check these and say in one line: "Unusual-activity checks skipped: the Unusual Activity skill isn't available."
 - **The Context tab and the user's notes come first.** Known payments and one-offs from the Context tab are described, not flagged.
 - **Transaction notes:** if a transaction, or an earlier one from the same merchant and amount, has a Note or Tags, describe it by that note. The sheet is the user's memory; corrections there should change future briefs.
-- **Subscriptions:** only if the same merchant charged a similar amount (within ~10%) monthly or yearly (look 11–13 months back). Varying amounts or several charges a month (rentals, app-store purchases) are purchases, not subscriptions. Call out yearly renewals ("🔄 Annual renewal") and price increases.
+- **Subscriptions:** only if the same merchant charged a similar amount (within ~10%) monthly or yearly (look 11–13 months back). Varying amounts or several charges a month (rentals, app-store purchases) are purchases, not subscriptions. Call out yearly renewals ("🔄 Annual renewal"). Price increases, double-billing and trials turning paid come from Unusual Activity (above).
 - **Coming up:** recurring bills likely due in the upcoming window.
 - **Waiting to match:** placeholder rows, whose `transactionId` starts with `match:` (`$regex: "^match:"`), added by Receipt & Check Capture or by hand. A placeholder is a check if its description starts with `Check #`, `Check ·` or `Deposit · Check`; otherwise it's a receipt. Report only; this skill never merges or deletes.
   - **Ready to merge:** a placeholder with a posted (not Pending) row that isn't a placeholder, on the same account, with exactly the same amount, dated from 2 days before to 10 days after the placeholder (checks: 1 day before to 45 days after). One line with the count, naming them if 3 or fewer: "2 receipts look ready to merge (Blue Door Café, Judah Street Coffee): run Match & Reconcile." This is a hint; Match & Reconcile applies the full rules before merging anything.

@@ -40,7 +40,7 @@ To stop flags for a whole merchant or payee ("Rosa's Venmo payments are the dog 
 
 ## Works with
 
-- **[Good Morning, Money](../good-morning-money/):** when both are installed, the daily brief uses these detectors for its 🚨 Check these section, so you get this every morning without a separate task.
+- **[Good Morning, Money](../good-morning-money/):** the daily brief's 🚨 Check these section comes entirely from this skill (it reads this skill's instructions from GitHub if it isn't installed), so you get these checks every morning without a separate task.
 - **Your Context tab:** known one-offs, expected payments and whose card is whose come from there. What you say in the chat still wins, and the tab can only make it more careful.
 - **Watching over someone:** if a college student's or parent's accounts are in your sheet, the same rules apply, and the report says whose account it is.
 

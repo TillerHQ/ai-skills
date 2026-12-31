@@ -135,7 +135,7 @@ Feedback is what makes this better, and it lives in the sheet so any tool can re
 
 ## Scheduled
 
-Runs well daily, after the morning bank fill. On a scheduled run: report only, no questions, no tags. If nothing scored, a one-line "all clear" is enough. Good Morning, Money uses this skill's detectors for its 🚨 Check these section when both are installed, so most people won't need a separate task.
+Runs well daily, after the morning bank fill. On a scheduled run: report only, no questions, no tags. If nothing scored, a one-line "all clear" is enough. Good Morning, Money runs this skill (Stage 1 and 2, report-only) for its 🚨 Check these section, so most people won't need a separate task.
 
 ## Guardrails
 
