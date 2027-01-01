@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30
+
+- New skill: **Unusual Activity** flags new transactions worth a look. A rules-based pass scores each one against the user's own history (medians and MAD; merchants, recurring series by amount band, places, daily baselines) with reason codes: `CARD_TEST`, `DUPLICATE`, `RECURRING_DOUBLE`, `RECURRING_DRIFT_UP`, `TRIAL_CONVERTED`, `NEW_MERCHANT_ODD_AMOUNT`, `GEO_NEW`, `VELOCITY`, `NEW_P2P_PAYEE`, `NEW_MONEY_IN`. The AI reviews only candidates, dismisses false positives and explains the rest. "This was me" / "not me" feedback is stored as Tags (`unusual:ok`, `unusual:not-me`, plus reason codes) for a per-detector scorecard. Written as a prototype of a possible backend service.
+- Good Morning, Money no longer has its own fraud rules: 🚨 Check these comes from Unusual Activity (installed, or read from GitHub), with price increases and trials turning paid in 🔁 Subscriptions.
+
 ## 2026-12-10
 
 - New skill: **Match & Reconcile** merges `match:` placeholder rows with the bank transactions they stand for. Hard gates (same account, exact amount, posted only, a 2-day-before to 10-day-after window for receipts and 1 day before to 45 days after for checks, no conflicting check number), unique both ways, Sure/Maybe/Stale tiers with near misses, and a preview. The bank row is kept; the placeholder's details move onto it before the placeholder is deleted. Runs daily as a scheduled task in report-only mode, or auto-merges Sure pairs if you opt in after a warning.
